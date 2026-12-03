@@ -64,27 +64,48 @@ a { color: inherit; text-underline-offset: 3px; }
 .rail a[aria-current='true'] { color: var(--c-accent); }
 .rail a[aria-current='true'] i { width: 22px; background: var(--c-accent); }
 
-/* 1. 첫 화면 */
-.hero-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px 48px; align-items: center; }
+/* 1. 첫 화면: 실제 부두 항공 사진 위에 접안 계획 카드를 얹는다 */
+.hero { position: relative; overflow: hidden; background: #233239; color: #fff; padding: clamp(32px, 6vh, 64px) 0 clamp(24px, 4vh, 40px); }
+.hero-photo { position: absolute; inset: 0 0 0 38%; }
+.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+/* 사진 왼쪽과 아래를 바다색으로 덮어 글자와 카드가 읽히게 한다 */
+.hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #233239 0%, rgba(35, 50, 57, .75) 18%, rgba(35, 50, 57, 0) 42%), linear-gradient(0deg, rgba(35, 50, 57, .85) 0%, rgba(35, 50, 57, 0) 38%); }
+.hero-in { position: relative; min-height: calc(100svh - 52px - clamp(56px, 10vh, 104px)); display: flex; flex-direction: column; justify-content: space-between; gap: 36px; }
+.hero-copy { max-width: 600px; padding-top: clamp(0px, 4vh, 40px); }
 .hero h1 { font-size: clamp(38px, 5vw, 66px); line-height: 1.1; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
-.hero h1 em { font-style: normal; color: var(--c-accent); }
-.hero .lead { font-size: 16.5px; }
-.hero .fact { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--c-line); border-left-width: 1px; background: var(--c-panel); font-size: 14.5px; color: var(--c-fg-2); max-width: 40em; }
-.hero .fact b { font-weight: 700; color: var(--c-red); font-variant-numeric: tabular-nums; }
-.hero .fact small { display: block; margin-top: 2px; font-size: 12px; color: var(--c-fg-3); }
+/* 어두운 사진 위에서는 콘솔 다크 테마의 강조색을 쓴다 */
+.hero h1 em { font-style: normal; color: #ff7043; }
+.hero .lead { font-size: 16.5px; color: rgba(255, 255, 255, .82); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-.queue-body { position: relative; height: clamp(360px, 48vh, 470px); background: var(--c-panel); }
-#lanes { display: block; width: 100%; height: 100%; }
-.queue-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 14px; border-top: 1px solid var(--c-line); background: var(--c-raised); font-size: 12px; color: var(--c-fg-2); }
-.queue-foot span { display: inline-flex; align-items: center; gap: 6px; }
-.queue-foot i { display: inline-block; }
-.queue-foot i.ln { width: 18px; border-top: 1.5px dashed var(--c-tick); }
-.queue-foot i.mv { width: 18px; border-top: 2px solid var(--c-accent); }
-.queue-foot i.wt { width: 7px; height: 7px; border-radius: 50%; background: var(--c-red); }
+.btn.on-dark { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .38); color: #fff; }
+.btn.on-dark:hover { background: rgba(255, 255, 255, .14); }
+.credit { position: absolute; right: 12px; bottom: 6px; margin: 0; font-size: 11px; color: rgba(255, 255, 255, .55); }
+.credit a { color: inherit; }
+.plan-strip { color: var(--c-fg); }
+.plan-strip .right { display: flex; align-items: center; gap: 14px; }
+.mini-cost { font-size: 12.5px; color: var(--c-fg-2); }
+.mini-cost b { margin-left: 4px; font: 600 15px var(--mono); color: var(--c-fg); font-variant-numeric: tabular-nums; }
+.mini-scroll { overflow-x: auto; }
+.mini { position: relative; min-width: 620px; padding: 0 14px 10px 0; }
+.mini-axis, .mini-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); }
+.mini-axis { height: 26px; }
+.mini-row { height: 30px; border-top: 1px solid var(--c-line); }
+.mini-lab { padding-left: 14px; font: 500 12px/30px var(--mono); color: var(--c-fg-2); }
+.mini-track { position: relative; }
+.mini-tick { position: absolute; top: 8px; transform: translateX(-50%); font: 11px var(--mono); color: var(--c-fg-3); white-space: nowrap; }
+.mini-tick.day { color: var(--c-fg); font-weight: 600; transform: none; padding-left: 4px; border-left: 1px solid var(--c-tick); top: 4px; line-height: 18px; }
+.mini-bars { position: absolute; left: 52px; right: 14px; top: 26px; bottom: 10px; }
+.mb { position: absolute; height: 22px; display: flex; align-items: center; padding: 0 6px; overflow: hidden; white-space: nowrap; background: #fff; border: 1px solid var(--c-fg-2); font-size: 11.5px; font-weight: 600; color: var(--c-fg); transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), opacity .5s, border-color .4s, color .4s; }
+.mb .h { position: absolute; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(196, 43, 54, .5) 0 2px, transparent 2px 5px); transition: width .9s var(--ease); }
+.mb.dem { border-color: var(--c-red); color: var(--c-red); }
+.mb span { position: relative; }
 
 /* 2. 문제 */
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .two .panel-body { padding: 16px 16px 6px; }
+.fact { margin-top: 12px; font-size: 15.5px; color: var(--c-fg-2); }
+.fact b { font-weight: 700; color: var(--c-red); font-variant-numeric: tabular-nums; }
+.fact small { display: block; margin-top: 2px; font-size: 12px; color: var(--c-fg-3); }
 .two .panel-body > p { font-size: 15px; line-height: 1.75; color: var(--c-fg-2); }
 .two .tbl { margin-top: 12px; }
 .two .tbl td { padding: 9px 0; }
@@ -192,11 +213,18 @@ a { color: inherit; text-underline-offset: 3px; }
 @media (max-width: 1379px) { .rail { display: none; } }
 @media (max-width: 900px) {
   .top nav { display: none; }
-  .hero-grid, .engine-grid, .feat-grid, .head { grid-template-columns: minmax(0, 1fr); }
+  .engine-grid, .feat-grid, .head { grid-template-columns: minmax(0, 1fr); }
   .head .lead { margin-top: 10px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .hero-photo { inset: 0 0 0 44%; }
+  .hero-copy { max-width: 520px; }
 }
 @media (max-width: 760px) {
   .two, .proof { grid-template-columns: minmax(0, 1fr); }
+  .hero-photo { inset: 0; }
+  .hero-photo img { object-position: 62% 40%; }
+  .hero-photo::after { background: linear-gradient(180deg, rgba(35, 50, 57, .8) 0%, rgba(35, 50, 57, .5) 55%, rgba(35, 50, 57, .92) 100%); }
   .proof > div + div { border-left: 0; border-top: 1px solid var(--c-line); }
   .steps7 { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; }
   .stage { height: 420px; }
@@ -240,30 +268,33 @@ a { color: inherit; text-underline-offset: 3px; }
 
 <main>
   <section class="step hero" id="top" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
-      <div>
+    <div class="hero-photo" aria-hidden="true"><img src="hero-jetty-1600.jpg" srcset="hero-jetty-1600.jpg 1600w, hero-jetty.jpg 2400w" sizes="(max-width: 760px) 100vw, 70vw" alt="" fetchpriority="high"></div>
+    <div class="wrap hero-in">
+      <div class="hero-copy">
         <h1 id="hero-title">기다리는 배의<br>줄을 <em>다시 세웁니다</em></h1>
         <p class="lead">배가 부두를 기다리는 시간에는 체선료가 붙습니다. D-MIN은 접안 순서의 후보를 만들어 비용과 리스크를 나란히 보여 주고, 항해가 끝난 뒤에는 청구서를 계약 조건과 대조합니다.</p>
-        <p class="fact">9월 한 달 동안 울산 CLX에서 발생한 체선료는 <b>약 180억 원</b>입니다. 줄일 수 있는 돈이라면, 줄여야 합니다.<small>체선료: 계약에서 허용한 정박 시간을 넘긴 만큼 선주에게 지급하는 비용 · 규모는 팀 발표 자료 기준</small></p>
         <div class="cta-row">
           <a class="btn lg primary" href="#demo">데모 요청
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
           </a>
-          <a class="btn lg" href="#product">후보 비교 화면 보기</a>
+          <a class="btn lg on-dark" href="#product">후보 비교 화면 보기</a>
         </div>
       </div>
-      <div class="panel">
-        <div class="p-head"><span class="p-code">BERTH-QUEUE</span><span class="p-title">접안 대기열</span><span class="p-desc">세 선석으로 들어오는 선박 순서</span><div class="right"><span class="st amber" id="queue-state">순서 계산 중</span></div></div>
-        <div class="queue-body"><canvas id="lanes" aria-hidden="true"></canvas></div>
-        <div class="queue-foot" aria-hidden="true"><span><i class="ln"></i>입항 항로</span><span><i class="mv"></i>재배치된 순서</span><span><i class="wt"></i>앞 배 때문에 대기 중</span><span style="margin-left:auto;color:var(--c-fg-3)">예시 화면</span></div>
+      <div class="panel plan-strip">
+        <div class="p-head"><span class="p-code">BERTH-PLAN</span><span class="p-title">5 · 6부두 접안 계획</span><span class="p-desc">12.03 06:00부터 72시간 · 예시 데이터</span><div class="right"><span class="st red" id="mini-state">기존 계획</span><span class="mini-cost">전체 예상 체선료<b id="mini-cost">$0</b></span></div></div>
+        <div class="mini-scroll"><div class="mini" id="mini" aria-hidden="true"></div></div>
       </div>
     </div>
+    <p class="credit">사진: <a href="https://unsplash.com/photos/oil-tankers-at-industrial-pier-xqwo8pEVWlI" rel="noopener">Thomas Dorgler</a> / Unsplash</p>
   </section>
 
   <section class="step" id="problem" aria-labelledby="problem-title">
     <div class="wrap">
       <div class="head">
-        <h2 id="problem-title">체선료는 두 번 정해집니다</h2>
+        <div>
+          <h2 id="problem-title">체선료는 두 번 정해집니다</h2>
+          <p class="fact">9월 한 달 동안 울산 CLX에서 발생한 체선료는 <b>약 180억 원</b>입니다.<small>체선료: 계약에서 허용한 정박 시간을 넘긴 만큼 선주에게 지급하는 비용 · 규모는 팀 발표 자료 기준</small></p>
+        </div>
         <p class="lead">한 번은 배를 어느 부두에 언제 붙일지 정할 때, 또 한 번은 항해가 끝나고 청구서를 받을 때입니다. 지금까지는 두 순간을 다른 팀이 따로 다뤄 왔습니다.</p>
       </div>
       <div class="two">

@@ -22,158 +22,6 @@
     requestAnimationFrame(step)
   }
 
-  // ── 1단계: 세 선석으로 들어오는 배의 줄이 다시 세워지는 대기열 그래픽 ──
-  const lanesCanvas = $('#lanes')
-  if (lanesCanvas) heroLanes(lanesCanvas)
-
-  function heroLanes(canvas) {
-    const ctx = canvas.getContext('2d')
-    const qState = $('#queue-state')
-    let W = 0, H = 0, lanes = [], small = false, moved = 0
-    const resize = () => {
-      const dpr = Math.min(2, devicePixelRatio || 1)
-      W = canvas.clientWidth; H = canvas.clientHeight
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      small = W < 520
-      lanes = [0, 1, 2].map((i) => {
-        const sx = (0.1 + i * 0.34) * W, ex = (0.28 + i * 0.22) * W, ey = H * 0.17
-        return [{ x: sx, y: H * 1.08 }, { x: sx + W * 0.02, y: H * 0.62 }, { x: ex - W * 0.04, y: H * 0.4 }, { x: ex, y: ey }]
-      })
-    }
-    const bez = (p, t) => {
-      const u = 1 - t
-      return { x: u * u * u * p[0].x + 3 * u * u * t * p[1].x + 3 * u * t * t * p[2].x + t * t * t * p[3].x, y: u * u * u * p[0].y + 3 * u * u * t * p[1].y + 3 * u * t * t * p[2].y + t * t * t * p[3].y }
-    }
-    const tangent = (p, t) => { const a = bez(p, Math.max(0, t - 0.01)), b = bez(p, Math.min(1, t + 0.01)); return Math.atan2(b.y - a.y, b.x - a.x) }
-    const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
-    const curve = (p, t0 = 0, t1 = 1) => {
-      ctx.beginPath()
-      for (let k = 0; k <= 40; k++) { const q = bez(p, t0 + (t1 - t0) * (k / 40)); k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y) }
-    }
-
-    // 배: 항로 번호, 진행도 t, 정박 시간, 재배치 상태
-    const ships = []
-    const DOCK = 0.9, GAP = 0.17
-    const spawn = (lane, t = 0) => ships.push({ lane, t, hold: 0, from: lane, mix: 1, fade: 1, stuck: 0 })
-    ;[[0, 0.62], [0, 0.32], [1, 0.74], [1, 0.48], [1, 0.22], [2, 0.55], [2, 0.12]].forEach(([l, t]) => spawn(l, t))
-    let lastReorder = 0, tag = null
-
-    const drawShip = (x, y, a, s, hot, alpha, waiting) => {
-      ctx.save()
-      ctx.globalAlpha = alpha
-      ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s)
-      // 항적: 움직일 때만
-      if (!waiting) {
-        ctx.strokeStyle = 'rgba(74, 87, 104, .28)'; ctx.lineWidth = 1.2
-        ctx.beginPath(); ctx.moveTo(-34, -6); ctx.lineTo(-80, -17); ctx.moveTo(-34, 6); ctx.lineTo(-80, 17); ctx.stroke()
-      }
-      // 선체(남색) + 선저 띠(붉은색)
-      ctx.beginPath(); ctx.moveTo(-34, -10); ctx.lineTo(16, -10); ctx.quadraticCurveTo(36, -10, 42, 0); ctx.quadraticCurveTo(36, 10, 16, 10); ctx.lineTo(-34, 10); ctx.closePath()
-      ctx.fillStyle = '#a42f2d'; ctx.fill()
-      ctx.beginPath(); ctx.moveTo(-32, -8); ctx.lineTo(15, -8); ctx.quadraticCurveTo(32, -8, 38, 0); ctx.quadraticCurveTo(32, 8, 15, 8); ctx.lineTo(-32, 8); ctx.closePath()
-      ctx.fillStyle = '#1c2843'; ctx.fill()
-      // 갑판 · 배관
-      ctx.fillStyle = '#7a3a33'; ctx.fillRect(-20, -5.5, 44, 11)
-      ctx.strokeStyle = 'rgba(214, 222, 230, .75)'; ctx.lineWidth = 1
-      ctx.beginPath(); ctx.moveTo(-18, -1.5); ctx.lineTo(22, -1.5); ctx.moveTo(-18, 1.8); ctx.lineTo(22, 1.8); ctx.stroke()
-      // 거주구 · 연돌
-      ctx.fillStyle = '#f2f4f6'; ctx.fillRect(-31, -6.5, 10, 13)
-      ctx.fillStyle = hot ? '#c2410c' : '#1c2843'; ctx.fillRect(-29.5, -2.5, 4, 5)
-      ctx.restore()
-    }
-
-    const frame = (now) => {
-      const sec = now / 1000
-      ctx.clearRect(0, 0, W, H)
-      // 해도 격자
-      ctx.strokeStyle = 'rgba(15, 23, 42, .045)'; ctx.lineWidth = 1
-      ctx.beginPath()
-      for (let x = 0.5; x < W; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, H) }
-      for (let y = 0.5; y < H; y += 40) { ctx.moveTo(0, y); ctx.lineTo(W, y) }
-      ctx.stroke()
-      // 부두와 선석
-      const ends = lanes.map((p) => p[3])
-      const pierY = ends[0].y - 24
-      ctx.fillStyle = '#c9d3dc'
-      ctx.fillRect(0, pierY - 10, W, 10)
-      ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center'
-      ;['#52', '#61', '#62'].forEach((code, i) => {
-        const e = ends[i]
-        ctx.fillStyle = '#aeb8c3'; ctx.fillRect(e.x - 2.5, pierY, 5, 14)
-        ctx.fillStyle = '#4a5768'; ctx.fillText(code, e.x, pierY - 16)
-      })
-      // 항로: 가는 점선
-      ctx.setLineDash([5, 6]); ctx.strokeStyle = '#b9c4cf'; ctx.lineWidth = 1.5
-      lanes.forEach((p) => { curve(p); ctx.stroke() })
-      ctx.setLineDash([])
-
-      // 배 이동: 앞 배와 간격을 지키며 선석까지 올라가고, 정박 후 사라진다
-      const dt = reduce ? 0 : Math.min(0.05, (now - (frame.last || now)) / 1000)
-      frame.last = now
-      for (const s of ships) {
-        const ahead = ships.filter((o) => o !== s && o.lane === s.lane && o.t > s.t).reduce((m, o) => Math.min(m, o.t), 1.5)
-        const limit = Math.min(DOCK, ahead - GAP)
-        if (s.t < limit) { s.t = Math.min(limit, s.t + dt * 0.045); s.stuck = 0 } else if (s.t < DOCK - 0.001) s.stuck += dt
-        if (s.t >= DOCK - 0.001) { s.hold += dt; if (s.hold > 3) s.fade -= dt * 1.2 }
-        if (s.mix < 1) s.mix = Math.min(1, s.mix + dt / 1.6)
-      }
-      for (let i = ships.length - 1; i >= 0; i--) if (ships[i].fade <= 0) { const l = ships[i].lane; ships.splice(i, 1); spawn(l, 0) }
-      // 5초마다 붐비는 항로의 선박을 덜 붐비는 항로로 옮긴다. 옮길 자리가 없으면 1초 뒤에 다시 찾는다
-      if (!reduce && sec - lastReorder > 5) {
-        const count = [0, 1, 2].map((l) => ships.filter((s) => s.lane === l && s.t < DOCK).length)
-        let pick = null
-        for (const s of ships.filter((s) => s.t > 0.08 && s.t < 0.55 && s.mix >= 1).sort((a, b) => count[b.lane] - count[a.lane] || a.t - b.t)) {
-          // 새 항로의 앞뒤 배와 선체 길이(약 0.14)만큼 떨어져 있으면 끼워 넣는다. 뒤따르는 배는 간격이 벌어질 때까지 기다린다
-          const to = [0, 1, 2].filter((l) => count[l] < count[s.lane]).find((l) => !ships.some((o) => o.lane === l && Math.abs(o.t - s.t) < 0.14))
-          if (to !== undefined) { pick = [s, to]; break }
-        }
-        lastReorder = pick ? sec : sec - 4
-        if (pick) {
-          const [mover, to] = pick
-          mover.from = mover.lane; mover.lane = to; mover.mix = 0; mover.stuck = 0; tag = { ship: mover, until: sec + 2.6 }
-          moved++
-          qState.className = 'st green'; qState.textContent = `순서 재배치 ${moved}건`
-        }
-      }
-      // 재배치된 배의 새 경로: 주황 실선(선택된 계획)
-      if (tag && sec < tag.until) {
-        ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 2
-        curve(lanes[tag.ship.lane], tag.ship.t, DOCK); ctx.stroke()
-      }
-      for (const s of ships) {
-        const pa = lanes[s.from], pb = lanes[s.lane], m = ease(s.mix)
-        const A = bez(pa, s.t), B = bez(pb, s.t)
-        const x = A.x + (B.x - A.x) * m, y = A.y + (B.y - A.y) * m
-        let ang = tangent(pb, s.t)
-        if (s.mix < 1) ang += Math.sin(m * Math.PI) * (s.lane > s.from ? 0.45 : -0.45)
-        const scale = (small ? 0.46 : 0.58) + 0.3 * (y / H)
-        const waiting = s.stuck > 0.6
-        drawShip(x, y, ang, scale, tag && tag.ship === s, Math.max(0, Math.min(1, s.fade, (s.t + 0.02) / 0.12)), waiting)
-        // 앞 배 때문에 멈춘 배: 체선 위험 표시(빨강)
-        if (waiting && s.fade >= 1) { ctx.fillStyle = '#c42b36'; ctx.beginPath(); ctx.arc(x + 18 * scale, y - 20 * scale, 3.5, 0, Math.PI * 2); ctx.fill() }
-        s.x = x; s.y = y
-      }
-      if (tag && sec < tag.until && tag.ship.x) {
-        const { x, y } = tag.ship
-        ctx.font = '600 12px "Pretendard Variable", Pretendard, sans-serif'; ctx.textAlign = 'left'
-        const text = '순서 재배치', w = ctx.measureText(text).width + 16
-        const tx = Math.min(x + 22, W - w - 6)
-        ctx.fillStyle = '#c2410c'; ctx.fillRect(tx, y - 36, w, 22)
-        ctx.fillStyle = '#fff'; ctx.fillText(text, tx + 8, y - 20.5)
-      }
-      if (running) raf = requestAnimationFrame(frame)
-    }
-    let running = false, raf = 0
-    resize()
-    new ResizeObserver(() => { resize(); if (!running) frame(performance.now()) }).observe(canvas)
-    if (reduce) { frame(performance.now()); qState.className = 'st idle'; qState.textContent = '예시 배치'; return }
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !running) { running = true; frame.last = performance.now(); raf = requestAnimationFrame(frame) }
-      else if (!e.isIntersecting) { running = false; cancelAnimationFrame(raf) }
-    }).observe(canvas)
-  }
-
   // ── 2단계: 항해 한 번(입항 → 접안 → 출항 → 정산)을 선으로 그린다 ──
   const vLine = $('#voyage-line'), vShip = $('#voyage-ship'), VLEN = 1168
   const voyage = (k) => {
@@ -375,6 +223,51 @@
     obs.disconnect()
     setTimeout(() => { if (auto) select('A') }, reduce ? 0 : 1200)
   }, { threshold: 0.4 }).observe(g)
+
+  // ── 1단계 카드: 5 · 6부두의 기존 계획이 A안으로 다시 배치되는 장면을 되풀이한다 ──
+  const mini = $('#mini')
+  if (mini) {
+    const MB = ['51', '52', '61', '62'], RH = 31
+    const mState = $('#mini-state'), mCost = $('#mini-cost')
+    let h = '<div class="mini-axis"><div></div><div class="mini-track">'
+    for (let t = T0 + 6; t < T1; t += 6) h += t % 24 === 0 ? `<span class="mini-tick day" style="left:${pct(t)}%">${DAYS[t / 24].slice(0, 5)}</span>` : `<span class="mini-tick" style="left:${pct(t)}%">${pad(t % 24)}</span>`
+    h += '</div></div>'
+    for (const b of MB) h += `<div class="mini-row"><div class="mini-lab">#${b}</div><div class="mini-track"></div></div>`
+    mini.innerHTML = h + '<div class="mini-bars"></div>'
+    const layer = mini.querySelector('.mini-bars'), mbs = {}
+    for (const id of Object.keys(V)) {
+      const el = document.createElement('div')
+      el.className = 'mb'
+      el.innerHTML = `<i class="h"></i><span>${V[id][0]}</span>`
+      layer.append(el)
+      mbs[id] = el
+    }
+    // 이 카드에 없는 선석(3부두)으로 가는 배는 자리를 그대로 두고 감춘다
+    const lay = (ev) => {
+      for (const r of ev.rows) {
+        const el = mbs[r.id], row = MB.indexOf(r.berth)
+        el.style.left = pct(r.start) + '%'
+        el.style.width = (pct(r.end) - pct(r.start)) + '%'
+        if (row >= 0) el.style.top = row * RH + 5 + 'px'
+        el.style.opacity = row >= 0 ? 1 : 0
+        el.classList.toggle('dem', r.dem > 0)
+        el.querySelector('.h').style.width = (r.dem / r.dur) * 100 + '%'
+      }
+      const a = ev.key === 'A'
+      mState.className = 'st ' + (a ? 'green' : 'red')
+      mState.textContent = a ? 'A안으로 재배치' : '기존 계획 · #61에 몰림'
+    }
+    let mk = 'base'
+    lay(EV.base)
+    mCost.textContent = usd(EV.base.cost)
+    const flip = () => { const prev = EV[mk]; mk = mk === 'base' ? 'A' : 'base'; lay(EV[mk]); tween(mCost, prev.cost, EV[mk].cost, usd) }
+    if (reduce) flip()
+    else {
+      let timer = 0
+      const loop = () => { flip(); timer = setTimeout(loop, mk === 'A' ? 5200 : 3200) }
+      new IntersectionObserver(([e]) => { clearTimeout(timer); if (e.isIntersecting) timer = setTimeout(loop, mk === 'A' ? 5200 : 1800) }, { threshold: 0.3 }).observe(mini)
+    }
+  }
 
   // ── 기능 탭: 7초마다 다음 기능으로 넘어가고, 누르면 자동 전환을 멈춘다 ──
   const tabs = $$('.feat-list [role=tab]'), panes = $$('.feat-pane')
