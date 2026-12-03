@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>D-MIN · 접안 계획부터 체선료 정산까지</title>
-<meta name="description" content="접안 계획 후보 비교부터 체선료 청구 검토까지. D-MIN 랜딩페이지 데모(시연용 가상 데이터).">
+<title>D-MIN · 기다리는 배의 줄을 다시 세웁니다</title>
+<meta name="description" content="울산 CLX 선박 체선료 최적화 에이전트. 접안 순서 후보를 만들어 비용과 리스크를 나란히 비교하고, 항해가 끝난 뒤에는 체선료 청구서를 계약 조건과 대조합니다.">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
-<meta property="og:title" content="D-MIN · 접안 순서를 바꾸면 체선료가 달라집니다">
-<meta property="og:description" content="접안 계획 후보 비교부터 체선료 청구 검토까지. 랜딩페이지 데모(시연용 가상 데이터).">
+<meta property="og:title" content="D-MIN · 기다리는 배의 줄을 다시 세웁니다">
+<meta property="og:description" content="접안 순서 후보를 만들어 체선료와 리스크를 비교하고, 청구서를 계약 조건과 대조합니다.">
 <meta property="og:url" content="https://huitaepark.github.io/dmin-landing-demo/">
 <meta property="og:image" content="https://huitaepark.github.io/dmin-landing-demo/og.png">
 <meta property="og:image:width" content="1200">
@@ -20,237 +21,128 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
 <style>
-.lp {
-  --c-chrome: #ffffff; --c-canvas: #eef1f4; --c-panel: #ffffff; --c-raised: #f5f7f9; --c-hover: #e8edf2;
-  --c-line: #e2e7ec; --c-line-2: #cdd5dd; --c-tick: #8f9cab;
-  --c-fg: #1b2129; --c-fg-2: #4a5768; --c-fg-3: #5f6d7e;
-  --c-accent: #c2410c; --c-action: #c23e16; --c-action-hover: #a83512; --c-action-active: #8f2d0f;
-  --c-accent-wash: rgba(194, 65, 12, 0.08);
-  --c-amber: #a85f00; --c-amber-wash: rgba(168, 95, 0, 0.09);
-  --c-red: #c42b36; --c-red-wash: rgba(196, 43, 54, 0.08);
-  --c-green: #0f7f50; --c-green-wash: rgba(15, 127, 80, 0.08);
-  --c-violet: #5b45c7; --c-blue: #1f5fc4;
-  --c-night: rgba(27, 33, 41, 0.05);
-  --sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif;
-  --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
-  --ease: cubic-bezier(.16, 1, .3, 1);
-  color-scheme: light;
-  background: var(--c-canvas); color: var(--c-fg);
-  font: 400 15px/1.6 var(--sans); word-break: keep-all; overflow-wrap: anywhere;
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-}
-html, body { margin: 0; background: #eef1f4; }
-.lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
-.lp ::selection { background: rgba(194, 65, 12, 0.18); color: var(--c-fg); }
-.lp :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
-.lp [hidden] { display: none !important; }
-.lp a { color: inherit; text-underline-offset: 3px; }
-.lp h1, .lp h2, .lp h3, .lp p { margin: 0; }
-.lp .num, .lp .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
-/* 상단 바(52px)가 고정이라, 메뉴로 이동했을 때 섹션 제목이 바 밑에 가려지지 않게 한다 */
-.lp section[id] { scroll-margin-top: 68px; }
+/* 페이지 전체가 운영 콘솔(D-MIN-front DESIGN.md)의 라이트 테마를 그대로 쓴다. 토큰은 app.css의 .app에 있다. */
+:root { --sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif; --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace; --ease: cubic-bezier(.16, 1, .3, 1); }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 52px; }
+@media (min-width: 1024px) and (min-height: 760px) { html { scroll-snap-type: y proximity; } }
+body { margin: 0; font-size: 15px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ── Top chrome ─────────────────────────────── */
-.bar { position: sticky; top: 0; z-index: 30; height: 52px; background: var(--c-chrome); border-bottom: 1px solid var(--c-line); }
-.bar .wrap { height: 100%; display: flex; align-items: center; gap: 28px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+/* 상단 바(콘솔 크롬) */
+.top { position: sticky; top: 0; z-index: 40; height: 52px; background: var(--c-chrome); border-bottom: 1px solid var(--c-line); }
+.top .wrap { height: 100%; display: flex; align-items: center; gap: 28px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px; letter-spacing: -0.01em; text-decoration: none; }
 .brand img { width: 30px; height: 30px; }
-.nav { display: flex; gap: 22px; font-size: 14px; color: var(--c-fg-2); }
-.nav a { text-decoration: none; padding: 4px 0; }
-.nav a:hover { color: var(--c-fg); }
-.bar-act { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.top nav { display: flex; gap: 22px; font-size: 14px; color: var(--c-fg-2); }
+.top nav a { text-decoration: none; padding: 4px 0; }
+.top nav a:hover, .top nav a[aria-current='true'] { color: var(--c-fg); }
+.top nav a[aria-current='true'] { box-shadow: inset 0 -2px 0 var(--c-accent); }
+.top .btn { margin-left: auto; }
 
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px;
-  border: 1px solid var(--c-line-2); border-radius: 2px; background: var(--c-panel); color: var(--c-fg);
-  font: 600 14px/1 var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap;
-  transition: background-color .15s, border-color .15s, color .15s;
-}
-.btn:hover { background: var(--c-hover); }
-.btn.primary { background: var(--c-action); border-color: var(--c-action); color: #fff; }
-.btn.primary:hover { background: var(--c-action-hover); border-color: var(--c-action-hover); }
-.btn.primary:active { background: var(--c-action-active); }
-.btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
-.btn.lg { height: 48px; padding: 0 22px; font-size: 15px; }
-.btn svg { width: 16px; height: 16px; flex: none; }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
+/* 한 단계 = 한 화면 */
+.step { min-height: calc(100svh - 52px); display: flex; align-items: center; padding: clamp(40px, 6vh, 72px) 0; scroll-snap-align: start; border-bottom: 1px solid var(--c-line); }
+.step > .wrap { width: 100%; }
+.step h2 { font-size: clamp(26px, 3.2vw, 40px); line-height: 1.22; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.step .lead { margin-top: 14px; max-width: 46em; font-size: 15.5px; line-height: 1.75; color: var(--c-fg-2); }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 48px; align-items: end; margin-bottom: 22px; }
+.head .lead { margin-top: 0; }
 
-/* ── Panel grammar (콘솔과 같은 문법) ──────────── */
-.panel { position: relative; background: var(--c-panel); border: 1px solid var(--c-line); }
-.panel::before, .panel::after { content: ''; position: absolute; width: 7px; height: 7px; pointer-events: none; z-index: 1; }
-.panel::before { top: -1px; left: -1px; border-top: 1px solid var(--c-tick); border-left: 1px solid var(--c-tick); }
-.panel::after { bottom: -1px; right: -1px; border-bottom: 1px solid var(--c-tick); border-right: 1px solid var(--c-tick); }
-.p-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 40px; padding: 6px 10px 6px 14px; background: var(--c-raised); border-bottom: 1px solid var(--c-line); }
-.p-code { font: 10.5px/1 var(--mono); letter-spacing: .08em; color: var(--c-accent); }
-.p-title { font-size: 14px; font-weight: 600; }
-.p-desc { font-size: 12.5px; color: var(--c-fg-3); }
-.p-head .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.st { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
-.st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
-.st.amber { color: var(--c-amber); } .st.red { color: var(--c-red); } .st.green { color: var(--c-green); } .st.idle { color: var(--c-fg-3); } .st.violet { color: var(--c-violet); }
+/* 단계 표시(오른쪽 레일) */
+.rail { position: fixed; z-index: 30; right: 14px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; }
+.rail a { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 26px; text-decoration: none; font-size: 12px; color: var(--c-fg-3); }
+.rail a span { opacity: 0; transform: translateX(4px); transition: opacity .2s, transform .2s; }
+.rail a i { width: 14px; height: 2px; background: var(--c-line-2); transition: width .2s, background-color .2s; }
+.rail:hover a span, .rail a:focus-visible span, .rail a[aria-current='true'] span { opacity: 1; transform: none; }
+.rail a[aria-current='true'] { color: var(--c-accent); }
+.rail a[aria-current='true'] i { width: 22px; background: var(--c-accent); }
 
-/* ── Hero ───────────────────────────────────── */
-.hero { padding-top: clamp(40px, 7vw, 88px); }
-.hero-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px 56px; align-items: end; }
-.hero h1 { font-size: clamp(34px, 5.2vw, 64px); line-height: 1.12; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance; }
+/* 1. 첫 화면 */
+.hero-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px 48px; align-items: center; }
+.hero h1 { font-size: clamp(38px, 5vw, 66px); line-height: 1.1; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
 .hero h1 em { font-style: normal; color: var(--c-accent); }
-.hero-side p { font-size: 16.5px; line-height: 1.7; color: var(--c-fg-2); max-width: 46ch; }
-.hero-side p.gloss { margin-top: 10px; font-size: 13px; color: var(--c-fg-3); }
-.hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 24px; }
-.hero-cta .link { display: inline-block; padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--c-fg-2); text-decoration: underline; text-decoration-color: var(--c-line-2); }
-.hero-cta .link:hover { color: var(--c-fg); text-decoration-color: currentColor; }
+.hero .lead { font-size: 16.5px; }
+.hero .fact { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--c-line); border-left-width: 1px; background: var(--c-panel); font-size: 14.5px; color: var(--c-fg-2); max-width: 40em; }
+.hero .fact b { font-weight: 700; color: var(--c-red); font-variant-numeric: tabular-nums; }
+.hero .fact small { display: block; margin-top: 2px; font-size: 12px; color: var(--c-fg-3); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.queue-body { position: relative; height: clamp(360px, 48vh, 470px); background: var(--c-panel); }
+#lanes { display: block; width: 100%; height: 100%; }
+.queue-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 14px; border-top: 1px solid var(--c-line); background: var(--c-raised); font-size: 12px; color: var(--c-fg-2); }
+.queue-foot span { display: inline-flex; align-items: center; gap: 6px; }
+.queue-foot i { display: inline-block; }
+.queue-foot i.ln { width: 18px; border-top: 1.5px dashed var(--c-tick); }
+.queue-foot i.mv { width: 18px; border-top: 2px solid var(--c-accent); }
+.queue-foot i.wt { width: 7px; height: 7px; border-radius: 50%; background: var(--c-red); }
 
-.cmp { margin-top: clamp(32px, 5vw, 56px); }
-.seg { display: inline-flex; border: 1px solid var(--c-line-2); background: var(--c-panel); }
-.seg button {
-  appearance: none; border: 0; border-left: 1px solid var(--c-line-2); background: transparent; color: var(--c-fg-2);
-  height: 34px; padding: 0 12px; font: 500 13px/1 var(--sans); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
-}
-.seg button:first-child { border-left: 0; }
-.seg button b { font: 600 11.5px/1 var(--mono); }
-.seg button:hover { background: var(--c-hover); color: var(--c-fg); }
-.seg button[aria-pressed='true'] { background: var(--c-accent-wash); color: var(--c-accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--c-accent); }
+/* 2. 문제 */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.two .panel-body { padding: 16px 16px 6px; }
+.two .panel-body > p { font-size: 15px; line-height: 1.75; color: var(--c-fg-2); }
+.two .tbl { margin-top: 12px; }
+.two .tbl td { padding: 9px 0; }
+.two .tbl td:last-child { text-align: right; color: var(--c-fg-3); font: 12px var(--mono); }
+.voyage { margin-top: 18px; }
+.voyage svg { display: block; width: 100%; height: auto; overflow: visible; }
+.voyage text { font-family: var(--sans); font-size: 12.5px; fill: var(--c-fg-2); }
+.voyage text.c { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; fill: var(--c-fg-3); }
 
-.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--c-line); }
-.stat { padding: 12px 14px 13px; border-left: 1px solid var(--c-line); min-width: 0; }
-.stat:first-child { border-left: 0; }
-.stat dt { font-size: 12px; color: var(--c-fg-3); }
-.stat dd { margin: 4px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
-.stat .v { font: 500 22px/1.2 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-.stat .d { font: 12px/1.2 var(--mono); }
-.stat .risk { font-size: 16px; font-weight: 600; line-height: 26.4px; }
-.d.good { color: var(--c-green); } .d.bad { color: var(--c-red); } .d.flat { color: var(--c-fg-3); }
+/* 3. 실행 */
+.engine-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px 48px; align-items: center; }
+.cand-def { margin-top: 22px; border-top: 1px solid var(--c-line-2); }
+.cand-def div { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--c-line); font-size: 14.5px; color: var(--c-fg-2); }
+.cand-def b { font: 600 13px/22px var(--mono); color: var(--c-accent); }
+.cand-def strong { color: var(--c-fg); font-weight: 600; margin-right: 6px; }
+.steps7 { list-style: none; margin: 0; padding: 12px 14px 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.steps7 li { padding-top: 8px; border-top: 3px solid var(--c-line); font: 600 11px var(--mono); letter-spacing: .03em; color: var(--c-fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .3s, border-color .3s; }
+.steps7 li.on { border-top-color: var(--c-accent); color: var(--c-accent); }
+.steps7 li.done { border-top-color: var(--c-fg-2); color: var(--c-fg); }
+.log { height: 150px; margin: 12px 14px; padding: 10px 12px; background: var(--c-raised); border: 1px solid var(--c-line); font: 12px/1.75 var(--mono); color: var(--c-fg-2); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.log .t { color: var(--c-fg-3); margin-right: 10px; }
+.log .ok { color: var(--c-green); } .log .warn { color: var(--c-amber); }
+.cands td.cost { font: 500 15px var(--mono); text-align: right; }
+.cands tr.wait td { color: var(--c-fg-3); }
+.cands tr.pick td { background: var(--c-accent-wash); }
 
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 14px; border-bottom: 1px solid var(--c-line); font-size: 12px; color: var(--c-fg-2); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { display: inline-block; width: 22px; height: 12px; border: 1.5px solid var(--c-fg-2); background: var(--c-panel); }
-.legend i.dem { background: repeating-linear-gradient(135deg, var(--c-red) 0 2px, transparent 2px 5px); }
-.legend i.wait { width: 18px; height: 0; border: 0; border-top: 1.5px dashed var(--c-fg-3); }
-.legend i.wind { border: 0; background: var(--c-amber-wash); outline: 1px solid rgba(168, 95, 0, .35); }
-.legend i.mv { width: 10px; height: 10px; border: 0; background: var(--c-amber); transform: rotate(45deg) scale(.8); }
-.legend .faint { margin-left: auto; color: var(--c-fg-3); }
+/* 5. 기능 */
+.feat-grid { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 24px 40px; align-items: start; }
+.feat-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line-2); }
+.feat-list li { border-bottom: 1px solid var(--c-line); }
+.feat-list button { position: relative; width: 100%; display: block; padding: 14px 0 15px; border: 0; background: none; color: var(--c-fg-3); text-align: left; font: inherit; cursor: pointer; }
+.feat-list button .c { display: block; font: 11px var(--mono); letter-spacing: .08em; }
+.feat-list button b { display: block; margin-top: 3px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+.feat-list button span.d { display: block; max-height: 0; overflow: hidden; font-size: 14px; line-height: 1.7; color: var(--c-fg-2); transition: max-height .4s var(--ease), margin-top .4s var(--ease); }
+.feat-list button[aria-selected='true'] { color: var(--c-fg); }
+.feat-list button[aria-selected='true'] .c { color: var(--c-accent); }
+.feat-list button[aria-selected='true'] span.d { max-height: 7em; margin-top: 6px; }
+.feat-list button:hover { color: var(--c-fg); }
+.feat-list .bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--c-accent); transform: scaleX(0); transform-origin: left; }
+.feat-list button[aria-selected='true'] .bar.run { animation: fill 7s linear forwards; }
+@keyframes fill { to { transform: scaleX(1); } }
+.feat-pane { display: none; }
+.feat-pane.on { display: block; animation: pane .35s var(--ease); }
+@keyframes pane { from { opacity: 0; transform: translateY(6px); } }
+.proof { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--c-line); background: var(--c-panel); }
+.proof > div { padding: 14px 16px; }
+.proof > div + div { border-left: 1px solid var(--c-line); }
+.proof b { font-size: 14px; font-weight: 700; }
+.proof p { margin-top: 4px; font-size: 13px; line-height: 1.65; color: var(--c-fg-2); }
 
-.gantt-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--c-line-2) transparent; }
-.gantt { position: relative; min-width: 1000px; --lab: 112px; }
-.g-row { display: flex; height: 52px; border-bottom: 1px solid var(--c-line); }
-.g-row.pier { height: 26px; background: var(--c-raised); border-bottom-color: var(--c-line-2); }
-.g-row.axis { height: 32px; border-bottom-color: var(--c-line-2); }
-.g-lab { position: sticky; left: 0; z-index: 6; flex: 0 0 var(--lab); display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--c-panel); border-right: 1px solid var(--c-line-2); font: 12px var(--mono); color: var(--c-fg-2); }
-.g-row.pier .g-lab { background: var(--c-raised); font: 600 12px var(--sans); color: var(--c-fg); }
-.g-berth { border: 1px dashed var(--c-tick); padding: 1px 7px; line-height: 18px; color: var(--c-fg); }
-.g-track { position: relative; flex: 1 1 auto; }
-.g-tick { position: absolute; top: 9px; transform: translateX(-50%); font: 11.5px var(--mono); color: var(--c-fg-3); white-space: nowrap; }
-.g-tick.day { transform: none; top: 0; bottom: 0; padding: 8px 0 0 6px; border-left: 1px solid var(--c-tick); color: var(--c-fg); font-weight: 600; }
-.g-layer { position: absolute; top: 32px; bottom: 0; left: var(--lab); right: 0; pointer-events: none; }
-.g-night { position: absolute; top: 0; bottom: 0; background: var(--c-night); }
-.g-vline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--c-line); }
-.g-vline.day { background: var(--c-tick); opacity: .6; }
-.g-wind { position: absolute; top: 0; bottom: 0; background: var(--c-amber-wash); border-left: 1px dashed rgba(168, 95, 0, .5); border-right: 1px dashed rgba(168, 95, 0, .5); }
-.g-wind span { position: absolute; top: 4px; left: 6px; font: 600 11px/1 var(--sans); color: var(--c-amber); white-space: nowrap; background: var(--c-panel); padding: 2px 5px; border: 1px solid rgba(168, 95, 0, .35); }
-.g-bars { position: absolute; top: 32px; bottom: 0; left: var(--lab); right: 0; }
-
-.v-wait { position: absolute; height: 0; border-top: 2px solid var(--c-line-2); transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), opacity .4s; }
-.v-wait::before { content: ''; position: absolute; left: -1px; top: -5px; height: 8px; border-left: 2px solid currentColor; color: var(--c-fg-3); }
-.v-wait.long { border-top-color: rgba(196, 43, 54, .55); }
-.v-wait.long::before { color: var(--c-red); }
-.v-bar {
-  appearance: none; position: absolute; height: 28px; display: flex; align-items: center; padding: 0 8px; margin: 0;
-  border: 1.5px solid var(--c-fg-2); border-radius: 0; background: var(--c-panel); color: var(--c-fg);
-  font: 600 12.5px/1 var(--sans); text-align: left; white-space: nowrap; overflow: hidden; cursor: default;
-  transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), border-color .2s, box-shadow .2s;
-}
-.v-bar:hover { border-color: var(--c-fg); box-shadow: 0 4px 14px rgba(27, 33, 41, .16); z-index: 4; }
-.v-bar:focus-visible { border-color: var(--c-fg); outline: 2px solid var(--c-accent); outline-offset: 2px; z-index: 4; }
-.v-bar.dem { border-color: var(--c-red); }
-.v-bar .dem-fill { position: absolute; left: auto; right: 0; bottom: 0; height: 6px; max-width: 100%; background: repeating-linear-gradient(135deg, var(--c-red) 0 2px, rgba(196, 43, 54, .14) 2px 5px); border-top: 1px solid var(--c-red); transition: width .9s var(--ease); }
-.v-bar .t { position: relative; z-index: 1; overflow: hidden; text-overflow: ellipsis; margin-top: -3px; }
-.v-bar .t small { font: 400 11px var(--sans); color: var(--c-fg-3); margin-left: 5px; }
-.v-bar .t small.w { color: var(--c-red); font-weight: 600; }
-.v-mv { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: var(--c-amber); transform: rotate(45deg); z-index: 3; transition: left .9s var(--ease), top .9s var(--ease), opacity .3s; }
-
-.tip { position: absolute; z-index: 20; width: 248px; padding: 12px 14px; background: var(--c-panel); border: 1px solid var(--c-line-2); box-shadow: 0 12px 32px rgba(27, 33, 41, .16); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
-.tip.on { opacity: 1; transform: none; }
-.tip b { font-size: 13.5px; }
-.tip .sub { font-size: 12px; color: var(--c-fg-3); margin: 2px 0 8px; }
-.tip dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-size: 12px; }
-.tip dt { color: var(--c-fg-3); } .tip dd { margin: 0; font-family: var(--mono); text-align: right; }
-
-.report { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; padding: 14px; border-top: 1px solid var(--c-line); background: var(--c-raised); }
-.report .p-code { padding-top: 4px; }
-.report p { font-size: 14px; line-height: 1.65; max-width: 92ch; }
-.report p strong { font-weight: 600; }
-.report .note { font-size: 12px; color: var(--c-fg-3); }
-
-/* ── Sections ───────────────────────────────── */
-.sec { padding-top: clamp(72px, 10vw, 128px); }
-.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 56px; align-items: end; margin-bottom: 28px; }
-.sec h2 { font-size: clamp(26px, 3.4vw, 40px); line-height: 1.22; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
-.sec-head p { font-size: 15.5px; line-height: 1.7; color: var(--c-fg-2); max-width: 52ch; }
-
-.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
-.tbl th { height: 34px; padding: 0 14px; text-align: left; font-size: 12px; font-weight: 500; color: var(--c-fg-3); background: var(--c-raised); border-bottom: 1px solid var(--c-line-2); white-space: nowrap; }
-.tbl td { padding: 13px 14px; border-bottom: 1px solid var(--c-line); vertical-align: top; }
-.tbl tr:last-child td { border-bottom: 0; }
-.tbl tbody tr:hover td { background: #fafbfc; }
-.tbl .k { font-weight: 600; white-space: nowrap; }
-.tbl .src { color: var(--c-fg-3); font-size: 13px; }
-.tbl .val { font-variant-numeric: tabular-nums; color: var(--c-fg); }
-.tbl .m { font: 12.5px/1.5 var(--mono); white-space: nowrap; }
-.lp .u { font-family: var(--sans); font-size: .72em; font-weight: 500; margin-left: 2px; }
-.track-sub { font-size: 12.5px; color: var(--c-fg-3); margin-left: 8px; }
-.tbl .r { text-align: right; }
-.tbl .chg { color: var(--c-blue); }
-.tbl-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--c-line-2) transparent; }
-.tbl-scroll > .tbl { min-width: 560px; }
-.tbl-scroll > .tbl.claim { min-width: 0; }
-.tbl-scroll > .tbl.roles { min-width: 760px; }
-
-/* 두 트랙 */
-.tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.track { display: flex; flex-direction: column; gap: 10px; }
-.track-head { padding: 22px 22px 20px; }
-.track-head h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 10px; }
-.track-head > p { color: var(--c-fg-2); font-size: 14.5px; margin-top: 6px; max-width: 56ch; }
-.steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
-.steps::before { content: ''; position: absolute; top: 4px; left: 0; right: 12%; border-top: 1px solid var(--c-line-2); }
-.steps li { position: relative; padding: 18px 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--c-fg-2); }
-.steps li::before { content: ''; position: absolute; top: 0; left: 0; width: 9px; height: 9px; background: var(--c-panel); border: 1.5px solid var(--c-fg-2); }
-.steps li:last-child::before { background: var(--c-accent); border-color: var(--c-accent); }
-.steps b { display: block; color: var(--c-fg); font-weight: 600; font-size: 13.5px; margin-bottom: 2px; }
-
-.mail { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px; border-bottom: 1px solid var(--c-line); }
-.mail .from { font-size: 12px; color: var(--c-fg-3); }
-.mail .subj { font-weight: 600; font-size: 14px; }
-.mail .when { font: 12px var(--mono); color: var(--c-fg-2); }
-.mail .st { grid-row: 1 / span 2; grid-column: 2; align-self: start; }
-.p-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--c-line); background: var(--c-raised); }
-.p-foot .note { font-size: 12px; color: var(--c-fg-3); margin-right: auto; }
-.p-foot .acts { display: flex; gap: 8px; }
-.wi-row.best td { background: var(--c-green-wash); }
-.total td { font-weight: 600; background: var(--c-raised); }
-
-/* 역할 */
-.roles td:first-child { width: 1%; }
-.role-code { font: 600 12px var(--mono); letter-spacing: .04em; color: var(--c-fg); border: 1px solid var(--c-line-2); padding: 2px 8px; white-space: nowrap; display: inline-block; }
-.hide { color: var(--c-fg-3); font-size: 13px; }
-
-/* 근거 */
-.proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--c-fg); }
-.proof > div { padding: 22px 28px 0 0; }
-.proof > div + div { padding-left: 28px; border-left: 1px solid var(--c-line-2); }
-.proof h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
-.proof p { margin-top: 8px; color: var(--c-fg-2); font-size: 14.5px; line-height: 1.7; }
-
-/* 마지막 장면: 3D 부두 모형 + 데모 요청 */
-/* 모형과 카드를 같은 격자 칸에 겹쳐 놓는다. 카드가 길어지면 칸이 함께 커져서 아래 상태 바와 겹치지 않는다(절대 위치를 쓰지 않는 이유) */
-.finale { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(72px, 10vw, 128px); }
-.stage { grid-area: 1 / 1; position: relative; min-height: 660px; overflow: hidden; background: #dde5ec; }
-/* 위쪽은 페이지 바탕색에서 바다로 서서히 넘어가게 덮는다. CSS 마스크를 캔버스에 걸면 WebKit에서 모형이 그려지지 않아 덮개로 처리한다 */
-.stage::before { content: ''; position: absolute; inset: 0 0 auto; height: 160px; z-index: 1; pointer-events: none; background: linear-gradient(#eef1f4, rgba(238, 241, 244, 0)); }
+/* 6. 시연 요청 + 3D */
+.step.finale { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; align-items: stretch; }
+.stage { grid-area: 1 / 1; position: relative; min-height: calc(100svh - 52px); overflow: hidden; background: #dde5ec; }
 /* 캔버스는 문서 흐름에 둔다. 캔버스를 절대 위치로 두거나 무대에 mask · contain을 걸면 WebKit에서 모형이 그려지지 않았다 */
 .stage canvas { display: block; width: 100% !important; height: 100% !important; }
+.stage::before { content: ''; position: absolute; inset: 0 0 auto; height: 140px; z-index: 1; pointer-events: none; background: linear-gradient(#eef1f4, rgba(238, 241, 244, 0)); }
+.no-3d .p3-legend { display: none; }
 .p3-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .4s; }
 .p3-labels.ready { opacity: 1; }
 .p3-tag { position: absolute; left: 0; top: 0; padding: 1px 6px; background: #fff; border: 1px solid var(--c-line-2); font: 11px/16px var(--mono); color: var(--c-fg); white-space: nowrap; will-change: transform; transition: opacity .25s; }
@@ -258,339 +150,393 @@ html, body { margin: 0; background: #eef1f4; }
 .p3-tag.pier { font: 600 11.5px/16px var(--sans); border-color: transparent; background: rgba(255, 255, 255, .88); }
 .p3-tag.hot { color: #fff; background: var(--c-accent); border-color: var(--c-accent); font-weight: 600; }
 .p3-tag .ko { font-family: var(--sans); }
-.p3-labels.narrow .p3-tag.berth { display: none; }
 .p3-tag.warn { color: var(--c-red); border-color: rgba(196, 43, 54, .45); font-family: var(--sans); font-weight: 600; }
-.p3-legend { position: absolute; z-index: 2; right: max(16px, calc((100% - 1240px) / 2 + 32px)); bottom: 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 7px 12px; background: rgba(255, 255, 255, .92); border: 1px solid var(--c-line); font-size: 12px; color: var(--c-fg-2); }
+.p3-labels.narrow .p3-tag.berth { display: none; }
+.p3-legend { position: absolute; z-index: 2; right: max(16px, calc((100% - 1280px) / 2 + 32px)); bottom: 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 7px 12px; background: rgba(255, 255, 255, .94); border: 1px solid var(--c-line); font-size: 12px; color: var(--c-fg-2); }
 .p3-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.no-3d .p3-legend { display: none; }
 .p3-legend i { display: inline-block; }
 .p3-legend i.ring { width: 13px; height: 13px; border: 1.5px dashed var(--c-red); border-radius: 50%; }
 .p3-legend i.path { width: 18px; height: 0; border-top: 1.5px dashed var(--c-accent); }
-.finale-card { grid-area: 1 / 1; align-self: start; position: relative; z-index: 2; margin: 132px 0 72px max(16px, calc((100% - 1240px) / 2 + 32px)); width: min(460px, calc(100% - 32px)); }
-.finale-card .in { padding: 26px 26px 22px; }
-.finale-card h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.2; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
-.finale-card .lead { margin-top: 12px; color: var(--c-fg-2); font-size: 15px; line-height: 1.7; }
-.mini-label { display: block; margin-top: 20px; font-size: 13px; font-weight: 600; }
-.sent .mini-label { display: none; }
-.inline-form { display: flex; gap: 8px; margin-top: 6px; }
-.inline-form input { flex: 1 1 0; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--c-line-2); border-radius: 2px; background: #fff; font: 15px var(--sans); color: var(--c-fg); caret-color: var(--c-accent); transition: border-color .15s, box-shadow .15s; }
+.finale-card { grid-area: 1 / 1; align-self: center; position: relative; z-index: 3; margin: 72px 0 72px max(16px, calc((100% - 1280px) / 2 + 32px)); width: min(460px, calc(100% - 32px)); }
+.finale-card .in { padding: 22px 22px 18px; }
+.finale-card h2 { margin: 0; font-size: clamp(26px, 2.8vw, 34px); line-height: 1.22; font-weight: 700; letter-spacing: -0.03em; }
+.finale-card .lead { margin-top: 10px; font-size: 14.5px; line-height: 1.7; color: var(--c-fg-2); }
+.mini-label { display: block; margin-top: 18px; font-size: 13px; font-weight: 600; }
+.inline-form { display: flex; gap: 6px; margin-top: 6px; }
+.inline-form input { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--c-line-2); border-radius: 2px; background: #fff; font: 14.5px var(--sans); color: var(--c-fg); caret-color: var(--c-accent); }
 .inline-form input::placeholder { color: var(--c-fg-3); }
 .inline-form input:hover { border-color: var(--c-tick); }
-.inline-form input:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(194, 65, 12, .22); }
+.inline-form input:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(194, 65, 12, .2); }
 .inline-form input[aria-invalid='true'] { border-color: var(--c-red); }
-.inline-form .btn { height: 44px; }
+.inline-form .btn { height: 40px; }
 .form-err { min-height: 20px; margin-top: 6px; font-size: 12.5px; color: var(--c-red); }
-.agenda-mini { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--c-line); }
-.agenda-mini li { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--c-line); font-size: 13.5px; }
-.agenda-mini .p-code { padding-top: 4px; }
-.finale-card .fine { margin-top: 12px; font-size: 12px; color: var(--c-fg-3); }
-.done { display: none; margin-top: 18px; }
-.done p { color: var(--c-fg-2); margin-top: 6px; font-size: 14.5px; }
-.done .btn { margin-top: 14px; }
-.sent .inline-form, .sent .form-err { display: none; }
-.sent .done { display: block; }
+.sent-msg { display: none; margin-top: 14px; }
+.sent-msg p { margin-top: 6px; font-size: 14px; color: var(--c-fg-2); }
+.sent-msg .btn { margin-top: 12px; }
+.sent .inline-form, .sent .form-err, .sent .mini-label { display: none; }
+.sent .sent-msg { display: block; }
+.team { padding: 10px 22px 12px; border-top: 1px solid var(--c-line); background: var(--c-raised); font-size: 12.5px; color: var(--c-fg-2); }
+.team b { font-weight: 700; color: var(--c-fg); }
+.team ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.team li span { font: 12px var(--mono); color: var(--c-fg-3); margin-left: 3px; }
+.team .stack { margin-top: 6px; font: 12px var(--mono); color: var(--c-fg-3); }
 
 /* 상태 바 */
 .status { background: var(--c-chrome); border-top: 1px solid var(--c-line); }
-.status .wrap { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; font-size: 12.5px; color: var(--c-fg-3); padding-top: 10px; padding-bottom: 10px; }
+.status .wrap { min-height: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-top: 8px; padding-bottom: 8px; font-size: 12px; color: var(--c-fg-3); }
 .status .brand { font-size: 13px; color: var(--c-fg); }
-.status .brand img { width: 20px; height: 20px; }
+.status .brand img { width: 18px; height: 18px; }
 .status .push { margin-left: auto; }
 
-@media (max-width: 1020px) {
-  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .stat:nth-child(4) { border-left: 0; }
-  .stat:nth-child(n+4) { border-top: 1px solid var(--c-line); }
-  .tracks { grid-template-columns: minmax(0, 1fr); }
+/* 오른쪽 레일은 본문 바깥 여백이 충분할 때만 보인다 */
+@media (max-width: 1379px) { .rail { display: none; } }
+@media (max-width: 900px) {
+  .top nav { display: none; }
+  .hero-grid, .engine-grid, .feat-grid, .head { grid-template-columns: minmax(0, 1fr); }
+  .head .lead { margin-top: 10px; }
 }
-@media (max-width: 860px) {
-  .nav { display: none; }
-  .hero-top, .sec-head { grid-template-columns: minmax(0, 1fr); }
-  .stage { min-height: 0; height: 420px; }
-  .finale-card { grid-area: 2 / 1; margin: -64px 16px 24px; width: auto; }
-  .p3-legend { right: 12px; bottom: 76px; }
-  .proof { grid-template-columns: minmax(0, 1fr); }
-  .proof > div, .proof > div + div { padding: 20px 0; border-left: 0; }
-  .proof > div + div { border-top: 1px solid var(--c-line-2); }
-  .report { grid-template-columns: minmax(0, 1fr); }
-  .legend .faint { margin-left: 0; }
-}
-@media (max-width: 600px) {
-  .bar-act .btn:not(.primary) { display: none; }
+@media (max-width: 760px) {
+  .two, .proof { grid-template-columns: minmax(0, 1fr); }
+  .proof > div + div { border-left: 0; border-top: 1px solid var(--c-line); }
+  .steps7 { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; }
+  .stage { height: 420px; }
+  .finale-card { grid-area: 2 / 1; margin: -56px 16px 24px; width: auto; align-self: start; }
+  .p3-legend { right: 12px; bottom: 70px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat:nth-child(n) { border-left: 0; border-top: 1px solid var(--c-line); }
   .stat:nth-child(even) { border-left: 1px solid var(--c-line); }
   .stat:nth-child(-n+2) { border-top: 0; }
   .stat:last-child { grid-column: 1 / -1; border-left: 0; }
-  .tbl.claim td, .tbl.claim th { padding-left: 10px; padding-right: 10px; }
-  .tbl.claim { font-size: 13px; }
-  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
-  .steps::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lp *, .lp *::before, .lp *::after { transition-duration: 0s !important; }
+  html { scroll-snap-type: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 </style>
 </head>
-<body>
-<div class="lp">
+<body class="app">
 
-<header class="bar">
+<header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="D-MIN 처음으로"><img src="data:image/png;base64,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" alt="" width="30" height="30">D-MIN</a>
-    <nav class="nav" aria-label="주요 메뉴">
-      <a href="#plan">접안 계획</a>
-      <a href="#flow">계획 · 정산 흐름</a>
-      <a href="#roles">역할별 화면</a>
-      <a href="#trust">결정 근거</a>
+    <a class="brand" href="#top" aria-label="D-MIN 처음으로"><img src="favicon.png" alt="" width="30" height="30">D-MIN</a>
+    <nav aria-label="주요 메뉴">
+      <a href="#problem">문제</a>
+      <a href="#solution">해결 방식</a>
+      <a href="#product">제품</a>
+      <a href="#features">기능</a>
     </nav>
-    <div class="bar-act">
-      <a class="btn sm primary" href="#demo">데모 요청</a>
-    </div>
+    <a class="btn sm primary" href="#demo">데모 요청</a>
   </div>
 </header>
 
-<main id="top">
-  <section class="hero wrap" id="plan" aria-labelledby="hero-title">
-    <div class="hero-top">
-      <h1 id="hero-title">접안 순서를 바꾸면<br><em>체선료</em>가 달라집니다</h1>
-      <div class="hero-side">
-        <p>D-MIN은 선박의 도착 예정 시각(ETA), 강풍 예보, 부두 제원, 탱크 안전재고를 함께 따져 접안 계획 후보 세 개를 만듭니다. 항해가 끝나면 선사가 보낸 체선료 청구서와 정박 중 작업 기록(SOF)을 용선계약 조건과 한 줄씩 대조합니다.</p>
-        <p class="gloss">체선료: 선박이 약속한 정박 시간을 넘겨 머물 때 선주에게 내는 비용입니다.</p>
-        <div class="hero-cta">
-          <a class="btn lg primary" href="#demo">데모 요청하기
+<nav class="rail" aria-label="단계 이동">
+  <a href="#top"><span>시작</span><i></i></a>
+  <a href="#problem"><span>문제</span><i></i></a>
+  <a href="#solution"><span>해결 방식</span><i></i></a>
+  <a href="#product"><span>후보 비교</span><i></i></a>
+  <a href="#features"><span>기능</span><i></i></a>
+  <a href="#demo"><span>데모 요청</span><i></i></a>
+</nav>
+
+<main>
+  <section class="step hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <h1 id="hero-title">기다리는 배의<br>줄을 <em>다시 세웁니다</em></h1>
+        <p class="lead">배가 부두를 기다리는 시간에는 체선료가 붙습니다. D-MIN은 접안 순서의 후보를 만들어 비용과 리스크를 나란히 보여 주고, 항해가 끝난 뒤에는 청구서를 계약 조건과 대조합니다.</p>
+        <p class="fact">9월 한 달 동안 울산 CLX에서 발생한 체선료는 <b>약 180억 원</b>입니다. 줄일 수 있는 돈이라면, 줄여야 합니다.<small>체선료: 계약에서 허용한 정박 시간을 넘긴 만큼 선주에게 지급하는 비용 · 규모는 팀 발표 자료 기준</small></p>
+        <div class="cta-row">
+          <a class="btn lg primary" href="#demo">데모 요청
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
           </a>
-          <a class="link" href="#flow">계획부터 정산까지 보기</a>
+          <a class="btn lg" href="#product">후보 비교 화면 보기</a>
         </div>
       </div>
-    </div>
-
-    <div class="cmp panel" aria-label="접안 계획 후보 비교 예시">
-      <div class="p-head">
-        <span class="p-code">PLAN-COMPARE</span>
-        <span class="p-title">접안 계획 후보 비교</span>
-        <span class="p-desc">12.03 06:00부터 72시간 · 선박 11척 · 선석 6개</span>
-        <div class="right">
-          <div class="seg" role="group" aria-label="계획 후보">
-            <button type="button" data-plan="base" aria-pressed="true">기존 계획</button>
-            <button type="button" data-plan="A" aria-pressed="false"><b>A</b>체선료 최소</button>
-            <button type="button" data-plan="B" aria-pressed="false"><b>B</b>균형</button>
-            <button type="button" data-plan="C" aria-pressed="false"><b>C</b>선박 버퍼</button>
-          </div>
-        </div>
-      </div>
-      <dl class="stats" aria-live="polite">
-        <div class="stat"><dt>예상 체선료</dt><dd><span class="v" id="s-cost">$0</span><span class="d" id="s-cost-d"></span></dd></div>
-        <div class="stat"><dt>선박 대기 합계</dt><dd><span class="v" id="s-wait">0h</span><span class="d" id="s-wait-d"></span></dd></div>
-        <div class="stat"><dt>강풍 구간 접안 · 이안</dt><dd><span class="v" id="s-wind">0건</span></dd></div>
-        <div class="stat"><dt>야간 접안</dt><dd><span class="v" id="s-night">0척</span></dd></div>
-        <div class="stat"><dt>리스크 판정</dt><dd><span class="st risk" id="s-risk">—</span></dd></div>
-      </dl>
-      <div class="legend" aria-hidden="true">
-        <span><i></i>하역</span>
-        <span><i class="dem"></i>체선 발생 구간</span>
-        <span><i class="wait"></i>ETA 이후 대기</span>
-        <span><i class="wind"></i>강풍 예보 14 m/s 이상</span>
-        <span><i class="mv"></i>강풍 중 접안 · 이안</span>
-        <span class="faint">선박명 · 일정 · 금액은 시연용 가상 데이터입니다</span>
-      </div>
-      <div class="gantt-scroll">
-        <div class="gantt" id="gantt"></div>
-      </div>
-      <div class="report">
-        <span class="p-code">AGENT-REPORT</span>
-        <p id="report"></p>
-        <span class="st green" id="report-badge">숫자 검증 통과</span>
+      <div class="panel">
+        <div class="p-head"><span class="p-code">BERTH-QUEUE</span><span class="p-title">접안 대기열</span><span class="p-desc">세 선석으로 들어오는 선박 순서</span><div class="right"><span class="st amber" id="queue-state">순서 계산 중</span></div></div>
+        <div class="queue-body"><canvas id="lanes" aria-hidden="true"></canvas></div>
+        <div class="queue-foot" aria-hidden="true"><span><i class="ln"></i>입항 항로</span><span><i class="mv"></i>재배치된 순서</span><span><i class="wt"></i>앞 배 때문에 대기 중</span><span style="margin-left:auto;color:var(--c-fg-3)">예시 화면</span></div>
       </div>
     </div>
   </section>
 
-  <section class="sec wrap" aria-labelledby="why-title">
-    <div class="sec-head">
-      <h2 id="why-title">변수는 매일 바뀌고,<br>계획은 그 전에 정해야 합니다</h2>
-      <p>접안 순서 하나가 어긋나면 뒤에 오는 선박이 모두 기다리고, 허용된 정박 시간을 넘긴 만큼 체선료가 붙습니다. D-MIN은 아래 조건이 바뀔 때마다 계획 입력을 새 버전으로 남기고, 그 버전으로 후보를 다시 계산합니다.</p>
-    </div>
-    <div class="panel">
-      <div class="p-head">
-        <span class="p-code">PLAN-INPUT</span>
-        <span class="p-title">계획 조건</span>
-        <span class="p-desc">표 안의 값은 시연용 예시입니다</span>
+  <section class="step" id="problem" aria-labelledby="problem-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="problem-title">체선료는 두 번 정해집니다</h2>
+        <p class="lead">한 번은 배를 어느 부두에 언제 붙일지 정할 때, 또 한 번은 항해가 끝나고 청구서를 받을 때입니다. 지금까지는 두 순간을 다른 팀이 따로 다뤄 왔습니다.</p>
       </div>
-      <div class="tbl-scroll">
-        <table class="tbl">
-          <thead><tr><th>조건</th><th>데이터 출처</th><th>예시 값</th><th>계획에 미치는 영향</th></tr></thead>
+      <div class="two">
+        <article class="panel">
+          <div class="p-head"><span class="p-code">BERTH</span><span class="p-title">접안 순서를 정할 때</span><span class="p-desc">물류운영팀</span></div>
+          <div class="panel-body">
+            <p>도착 순서대로 붙이면 요율이 높은 배가 오래 기다립니다. 아래 조건이 한날에 겹치면 사람이 손으로 따질 수 있는 경우의 수를 넘어섭니다.</p>
+            <table class="tbl"><tbody>
+              <tr><td>입항 시각 변동</td><td>공공데이터 입항신고</td></tr>
+              <tr><td>강풍으로 하역 중단</td><td>기상 예보</td></tr>
+              <tr><td>선석 제원 · DWT · 흘수 · 길이</td><td>기준정보</td></tr>
+              <tr><td>탱크 안전재고 범위</td><td>탱크 · 생산계획</td></tr>
+              <tr><td>설비 점검 · 우선 접안 요청</td><td>조건 변경 메일</td></tr>
+            </tbody></table>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="p-head"><span class="p-code">CLAIM</span><span class="p-title">청구서를 받을 때</span><span class="p-desc">해상운송 정산팀</span></div>
+          <div class="panel-body">
+            <p>선사가 보낸 청구서와 정박 중 작업 기록(SOF)을 용선계약서(C/P) 조항과 한 줄씩 맞춰 봐야 합니다. 공제 항목 하나를 놓치면 그만큼 더 지급합니다.</p>
+            <table class="tbl"><tbody>
+              <tr><td>허용 정박 시간</td><td>C/P</td></tr>
+              <tr><td>하역 준비 통지(NOR) 뒤 공제</td><td>C/P · SOF</td></tr>
+              <tr><td>강풍으로 멈춘 시간 제외</td><td>SOF</td></tr>
+              <tr><td>일일 체선료율</td><td>Recap</td></tr>
+              <tr><td>청구서와 작업 기록 짝짓기</td><td>청구서 · SOF</td></tr>
+            </tbody></table>
+          </div>
+        </article>
+      </div>
+      <div class="voyage" aria-hidden="true">
+        <svg viewBox="0 0 1200 86">
+          <path d="M16 44 H1184" stroke="#cdd5dd" stroke-width="1.5" fill="none" stroke-dasharray="3 6"/>
+          <path id="voyage-line" d="M16 44 H1184" stroke="#c2410c" stroke-width="2" fill="none" stroke-dasharray="1168" stroke-dashoffset="1168"/>
+          <g transform="translate(16 44)"><rect x="-5" y="-5" width="10" height="10" fill="#fff" stroke="#4a5768" stroke-width="1.5"/><text class="c" y="-16">ETA</text><text y="28">입항</text></g>
+          <g transform="translate(405 44)"><rect x="-5" y="-5" width="10" height="10" fill="#fff" stroke="#4a5768" stroke-width="1.5"/><text class="c" y="-16" text-anchor="middle">BERTH</text><text y="28" text-anchor="middle">접안 · 하역</text></g>
+          <g transform="translate(795 44)"><rect x="-5" y="-5" width="10" height="10" fill="#fff" stroke="#4a5768" stroke-width="1.5"/><text class="c" y="-16" text-anchor="middle">SOF</text><text y="28" text-anchor="middle">출항 · 작업 기록</text></g>
+          <g transform="translate(1184 44)"><rect x="-5" y="-5" width="10" height="10" fill="#c2410c"/><text class="c" y="-16" text-anchor="end">CLAIM</text><text y="28" text-anchor="end">청구 · 정산</text></g>
+          <g id="voyage-ship" transform="translate(16 44)">
+            <path d="M-24 -6 H12 Q24 -6 28 0 Q24 6 12 6 H-24 Z" fill="#1c2843"/>
+            <rect x="-22" y="-4" width="8" height="8" fill="#f2f4f6"/>
+            <path d="M-11 0 H20" stroke="#7a3a33" stroke-width="4"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="solution" aria-labelledby="solution-title">
+    <div class="wrap engine-grid">
+      <div>
+        <h2 id="solution-title">조건을 넣으면,<br>후보 세 개가 나옵니다</h2>
+        <p class="lead">최적화 엔진이 A · B · C 세 안을 차례로 풀고, 리스크 모델과 AI 보고서가 각 안을 검토합니다. 보고서에 쓰인 숫자는 실제 계산값과 하나씩 대조합니다.</p>
+        <div class="cand-def">
+          <div><b>A</b><span><strong>체선료 최소안</strong>비용이 가장 낮은 순서</span></div>
+          <div><b>B</b><span><strong>균형안</strong>탱크 재고 · 강풍 · 여유 시간을 함께 고려</span></div>
+          <div><b>C</b><span><strong>선박 버퍼안</strong>도착이 늦어져도 뒤 선박까지 밀리지 않게</span></div>
+        </div>
+      </div>
+      <div class="panel" id="run">
+        <div class="p-head"><span class="p-code">RUN #2412</span><span class="p-title">계획 실행</span><span class="p-desc">12.03 06:00 계획 입력 v12</span><div class="right"><span class="st amber" id="run-live">대기</span><button class="btn sm" type="button" id="run-again">다시 실행</button></div></div>
+        <ol class="steps7" id="steps7" aria-label="실행 단계">
+          <li>INPUT</li><li>RATES</li><li>SOLVE_A</li><li>SOLVE_B</li><li>SOLVE_C</li><li>RISK</li><li>PUBLISH</li>
+        </ol>
+        <div class="log" id="log" aria-live="polite"></div>
+        <table class="tbl cands">
+          <thead><tr><th>후보</th><th>판정</th><th class="r">예상 체선료</th></tr></thead>
           <tbody>
-            <tr><td class="k">입항 ETA 변동</td><td class="src">공공데이터 입항신고 자동 수집</td><td class="val"><span class="chg">GOLDEN WAVE <span class="m">+6h 20m</span></span></td><td>뒤에 오는 선박 세 척의 접안 순서가 바뀝니다.</td></tr>
-            <tr><td class="k">강풍 예보</td><td class="src">기상 데이터</td><td class="val m">12.04 02:00–08:00 · 15.2 m/s</td><td>이 구간에는 하역이 멈추고, 접안과 이안도 피해야 합니다.</td></tr>
-            <tr><td class="k">부두 제원</td><td class="src">기준정보 (DWT · 흘수 · 길이)</td><td class="val">6부두 #62 · 흘수 14.5 m</td><td>대형 원유선이 접안할 수 있는 선석은 정해져 있습니다.</td></tr>
-            <tr><td class="k">탱크 안전재고</td><td class="src">탱크 · 생산계획</td><td class="val">나프타 T-21 · 22% <span class="st amber" style="margin-left:6px">하한 20%</span></td><td>하역이 늦어지면 공정에 원료가 모자랍니다.</td></tr>
-            <tr><td class="k">설비 점검 · 고장</td><td class="src">조건 변경 요청 메일</td><td class="val">3부두 #31 로딩암 점검</td><td>점검하는 동안 그 선석은 쓸 수 없습니다. 아래 What-If 예시가 이 경우입니다.</td></tr>
-            <tr><td class="k">우선 접안 요청</td><td class="src">조건 변경 요청 메일</td><td class="val">CORAL BAY 우선 접안</td><td>다른 선박의 대기가 늘어나므로 비용을 먼저 확인합니다.</td></tr>
+            <tr data-c="A" class="wait"><td class="k">A 체선료 최소</td><td><span class="st red rk">강풍 중 접·이안 4건</span></td><td class="cost">—</td></tr>
+            <tr data-c="B" class="wait"><td class="k">B 균형</td><td><span class="st green rk">리스크 낮음</span></td><td class="cost">—</td></tr>
+            <tr data-c="C" class="wait"><td class="k">C 선박 버퍼</td><td><span class="st green rk">리스크 낮음</span></td><td class="cost">—</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <section class="sec wrap" id="flow" aria-labelledby="flow-title">
-    <div class="sec-head">
-      <h2 id="flow-title">계획을 세우는 일과<br>청구서를 검토하는 일을 잇습니다</h2>
-      <p>스케줄러가 확정한 계획과 판단 근거는 바뀌지 않게 보관됩니다. 정산팀은 선사의 청구서와 작업 기록(SOF)을 용선계약 조건과 대조해 검토하고, 계약 조건이 바뀌면 담당 정산팀에 바로 알림이 갑니다.</p>
-    </div>
-    <div class="tracks">
-      <div class="track">
-        <div class="panel track-head">
-          <span class="p-code">TRACK-1</span><span class="track-sub">접안 전 · 운영</span>
-          <h3>후보를 비교하고, 돌발 상황은 미리 계산합니다</h3>
-          <p>최적화 엔진이 후보를 만들고 리스크 모델이 위험을 평가합니다. 돌발 요청은 계획에 반영하기 전에 비용 차이부터 보여 줍니다.</p>
-          <ol class="steps">
-            <li><b>조건 적재</b>기준정보와 입항·기상·탱크 데이터</li>
-            <li><b>후보 계산</b>A · B · C 세 안을 한 번에 실행</li>
-            <li><b>리스크 확인</b>리스크 판정, AI 비교 보고서, 유사 사례</li>
-            <li><b>확정 · 통보</b>확정안과 부서별 일정표 메일</li>
-          </ol>
+  <section class="step" id="product" aria-labelledby="product-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="product-title">후보를 나란히 놓고, 근거를 보며 고릅니다</h2>
+        <p class="lead">기존 계획과 세 후보를 한 화면에서 바꿔 볼 수 있습니다. 막대 위에 마우스를 올리면 선박별 대기 시간과 체선료가 나옵니다.</p>
+      </div>
+      <div class="panel">
+        <div class="p-head">
+          <span class="p-code">PLAN-COMPARE</span>
+          <span class="p-title">접안 계획 후보 비교</span>
+          <span class="p-desc">12.03 06:00부터 72시간 · 선박 11척 · 선석 6개 · 예시 데이터</span>
+          <div class="right">
+            <div class="seg" role="group" aria-label="계획 후보">
+              <button type="button" data-plan="base" aria-pressed="true">기존 계획</button>
+              <button type="button" data-plan="A" aria-pressed="false"><b>A</b>체선료 최소</button>
+              <button type="button" data-plan="B" aria-pressed="false"><b>B</b>균형</button>
+              <button type="button" data-plan="C" aria-pressed="false"><b>C</b>선박 버퍼</button>
+            </div>
+          </div>
         </div>
-        <div class="panel" id="whatif">
-          <div class="p-head">
-            <span class="p-code">WHAT-IF</span>
-            <span class="p-title">조건 변경 요청 미리 계산</span>
-          </div>
-          <div class="mail">
-            <span class="from">3부두 하역 1팀 · 가상</span>
-            <span class="subj">#31 로딩암 정기 점검 요청</span>
-            <span class="when">12.03 22:00–12.04 03:00 <span class="u" style="font-size:12px">· 선석 사용 불가 5시간</span></span>
-            <span class="st amber" id="wi-state">결정 전</span>
-          </div>
-          <div class="tbl-scroll">
-            <table class="tbl">
-              <thead><tr><th>후보</th><th class="r">체선료 변화</th><th class="r">대기 변화</th><th>영향받는 선박</th></tr></thead>
-              <tbody>
-                <tr><td class="k">A 체선료 최소</td><td class="r val m" style="color:var(--c-red)">+$3,958</td><td class="r val m">+5h</td><td class="val">NORDIC STAR</td></tr>
-                <tr><td class="k">B 균형</td><td class="r val m" style="color:var(--c-red)">+$2,375</td><td class="r val m">+3h</td><td class="val">NORDIC STAR</td></tr>
-                <tr class="wi-row best"><td class="k">C 선박 버퍼</td><td class="r val m" style="color:var(--c-green)">$0</td><td class="r val m">0h</td><td class="val">선박 간 여유 시간으로 흡수</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="p-foot">
-            <span class="note">시연용 예시라 위 계획표는 바뀌지 않습니다.</span>
-            <span class="acts">
-              <button class="btn sm" type="button" id="wi-skip">반영 안 함</button>
-              <button class="btn sm primary" type="button" id="wi-apply">C안에 반영</button>
-              <button class="btn sm" type="button" id="wi-undo" hidden>되돌리기</button>
-            </span>
-          </div>
+        <dl class="stats" aria-live="polite">
+          <div class="stat"><dt>예상 체선료</dt><dd><span class="v" id="s-cost">$0</span><span class="d" id="s-cost-d"></span></dd></div>
+          <div class="stat"><dt>선박 대기 합계</dt><dd><span class="v" id="s-wait">0</span><span class="d" id="s-wait-d"></span></dd></div>
+          <div class="stat"><dt>강풍 구간 접안 · 이안</dt><dd><span class="v" id="s-wind">0</span></dd></div>
+          <div class="stat"><dt>야간 접안</dt><dd><span class="v" id="s-night">0</span></dd></div>
+          <div class="stat"><dt>리스크 판정</dt><dd><span class="st risk" id="s-risk">—</span></dd></div>
+        </dl>
+        <div class="legend" aria-hidden="true">
+          <span><i></i>하역</span>
+          <span><i class="dem"></i>체선 발생 구간</span>
+          <span><i class="wait"></i>ETA 이후 대기</span>
+          <span><i class="wind"></i>강풍 예보 14 m/s 이상</span>
+          <span><i class="mv"></i>강풍 중 접안 · 이안</span>
+        </div>
+        <div class="gantt-scroll"><div class="gantt" id="gantt"></div></div>
+        <div class="report">
+          <span class="p-code">AGENT-REPORT</span>
+          <p id="report"></p>
+          <span class="st green" id="report-badge">숫자 검증 통과</span>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="track">
-        <div class="panel track-head">
-          <span class="p-code">TRACK-2</span><span class="track-sub">항해 후 · 정산</span>
-          <h3>청구서를 계약 조건과 한 줄씩 대조합니다</h3>
-          <p>청구서와 작업 기록(SOF)을 짝지어 읽고, 용선계약서(C/P)의 조항과 다른 부분을 표시합니다.</p>
-          <ol class="steps">
-            <li><b>계약 등록</b>C/P와 계약 요약(Recap)을 거래 단위로 묶기</li>
-            <li><b>청구 접수</b>청구서 · SOF 자동 짝짓기</li>
-            <li><b>조건 대조</b>항목 수정과 시나리오 비교</li>
-            <li><b>협상 · 지급</b>상태와 이력 관리</li>
-          </ol>
-        </div>
-        <div class="panel">
-          <div class="p-head">
-            <span class="p-code">CLAIM-REVIEW</span>
-            <span class="p-title">STELLA MARIS 체선료 청구 · 10월 항차</span>
-            <div class="right"><span class="st amber">검토 중</span></div>
+  <section class="step" id="features" aria-labelledby="feat-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="feat-title">계획에서 정산까지, 같은 근거로 이어집니다</h2>
+        <p class="lead">스케줄러가 확정한 계획과 판단 근거는 바뀌지 않게 남고, 정산팀은 그 기록과 계약 조건을 기준으로 청구서를 검토합니다.</p>
+      </div>
+      <div class="feat-grid">
+        <ul class="feat-list" role="tablist" aria-label="D-MIN 기능">
+          <li><button type="button" role="tab" id="ft-0" aria-controls="fp-0" aria-selected="true"><span class="c">WHAT-IF</span><b>돌발 요청 미리 계산</b><span class="d">설비 점검이나 우선 접안 요청이 오면, 반영하기 전에 후보마다 체선료와 대기가 얼마나 달라지는지 먼저 보여 줍니다.</span><i class="bar"></i></button></li>
+          <li><button type="button" role="tab" id="ft-1" aria-controls="fp-1" aria-selected="false" tabindex="-1"><span class="c">CLAIM-REVIEW</span><b>체선료 청구 검토</b><span class="d">청구서와 작업 기록(SOF)을 짝짓고, 계약 조건과 다른 줄을 표시합니다. 고친 값은 파란색으로 남습니다.</span><i class="bar"></i></button></li>
+          <li><button type="button" role="tab" id="ft-2" aria-controls="fp-2" aria-selected="false" tabindex="-1"><span class="c">CP-TERMS</span><b>용선계약 조건 대조</b><span class="d">C/P와 계약 요약(Recap)을 거래 단위로 묶어 정리하고, 조건이 바뀌면 담당 정산팀에 바로 알립니다.</span><i class="bar"></i></button></li>
+          <li><button type="button" role="tab" id="ft-3" aria-controls="fp-3" aria-selected="false" tabindex="-1"><span class="c">NOTICE</span><b>부서별 통보</b><span class="d">확정한 일정표를 하역팀과 대리점에 보냅니다. 금액과 내부 판단 근거는 자동으로 빠집니다.</span><i class="bar"></i></button></li>
+          <li><button type="button" role="tab" id="ft-4" aria-controls="fp-4" aria-selected="false" tabindex="-1"><span class="c">ROLES</span><b>역할별 화면</b><span class="d">스케줄러, 하역팀, 정산팀, 계약팀, 관리자가 필요한 만큼만 봅니다. 청구와 계약 화면은 관리자도 열 수 없습니다.</span><i class="bar"></i></button></li>
+        </ul>
+        <div>
+          <div class="feat-pane on" id="fp-0" role="tabpanel" aria-labelledby="ft-0">
+            <div class="panel">
+              <div class="p-head"><span class="p-code">WHAT-IF</span><span class="p-title">조건 변경 요청 미리 계산</span></div>
+              <div class="mail">
+                <span class="from">3부두 하역 1팀</span>
+                <span class="subj">#31 로딩암 정기 점검 요청</span>
+                <span class="when">12.03 22:00–12.04 03:00 <span class="u" style="font-size:12px">· 선석 사용 불가 5시간</span></span>
+                <span class="st amber" id="wi-state">결정 전</span>
+              </div>
+              <div class="tbl-scroll">
+                <table class="tbl">
+                  <thead><tr><th>후보</th><th class="r">체선료 변화</th><th class="r">대기 변화</th><th>영향받는 선박</th></tr></thead>
+                  <tbody>
+                    <tr><td class="k">A 체선료 최소</td><td class="r val m" style="color:var(--c-red)">+$3,958</td><td class="r val m">+5h</td><td class="val">NORDIC STAR</td></tr>
+                    <tr><td class="k">B 균형</td><td class="r val m" style="color:var(--c-red)">+$2,375</td><td class="r val m">+3h</td><td class="val">NORDIC STAR</td></tr>
+                    <tr class="wi-row best"><td class="k">C 선박 버퍼</td><td class="r val m" style="color:var(--c-green)">$0</td><td class="r val m">0h</td><td class="val">선박 간 여유 시간으로 흡수</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="p-foot">
+                <span class="note">계획 버전은 반영할 때만 올라갑니다.</span>
+                <span class="acts">
+                  <button class="btn sm" type="button" id="wi-skip">반영 안 함</button>
+                  <button class="btn sm primary" type="button" id="wi-apply">C안에 반영</button>
+                  <button class="btn sm" type="button" id="wi-undo" hidden>되돌리기</button>
+                </span>
+              </div>
+            </div>
           </div>
-          <div class="tbl-scroll">
-            <table class="tbl claim">
-              <thead><tr><th>항목</th><th class="r">선사 청구</th><th class="r">계약 · SOF 기준</th></tr></thead>
-              <tbody>
-                <tr><td>허용 정박 시간</td><td class="r val m">36h 00m</td><td class="r val m">36h 00m</td></tr>
-                <tr><td>하역 준비 통지(NOR) 후 6시간 공제</td><td class="r val">미적용</td><td class="r val chg">적용 <span class="m">−6h 00m</span></td></tr>
-                <tr><td>강풍 하역 중단<br><span class="src mono" style="font-size:12px">SOF 10.14 02:10–07:40</span></td><td class="r val">정박 시간에 포함</td><td class="r val chg">제외 <span class="m">−5h 30m</span></td></tr>
-                <tr><td>체선료율</td><td class="r val"><span class="m">$32,000</span> / 일</td><td class="r val chg"><span class="m">$30,500</span> / 일 <span style="color:var(--c-fg-3);margin-left:4px">C/P 22조</span></td></tr>
-                <tr><td>체선 시간</td><td class="r val m">41h 10m</td><td class="r val m chg">29h 40m</td></tr>
-                <tr class="total"><td>청구 금액</td><td class="r val m">$54,889</td><td class="r val m">$37,701</td></tr>
-              </tbody>
-            </table>
+          <div class="feat-pane" id="fp-1" role="tabpanel" aria-labelledby="ft-1">
+            <div class="panel">
+              <div class="p-head"><span class="p-code">CLAIM-REVIEW</span><span class="p-title">STELLA MARIS 체선료 청구 · 10월 항차</span><div class="right"><span class="st amber">검토 중</span></div></div>
+              <div class="tbl-scroll">
+                <table class="tbl claim">
+                  <thead><tr><th>항목</th><th class="r">선사 청구</th><th class="r">계약 · SOF 기준</th></tr></thead>
+                  <tbody>
+                    <tr><td>허용 정박 시간</td><td class="r val m">36h 00m</td><td class="r val m">36h 00m</td></tr>
+                    <tr><td>하역 준비 통지(NOR) 후 6시간 공제</td><td class="r val">미적용</td><td class="r val chg">적용 <span class="m">−6h 00m</span></td></tr>
+                    <tr><td>강풍 하역 중단<br><span class="src mono" style="font-size:12px">SOF 10.14 02:10–07:40</span></td><td class="r val">정박 시간에 포함</td><td class="r val chg">제외 <span class="m">−5h 30m</span></td></tr>
+                    <tr><td>체선료율</td><td class="r val"><span class="m">$32,000</span> / 일</td><td class="r val chg"><span class="m">$30,500</span> / 일 <span style="color:var(--c-fg-3);margin-left:4px">C/P 22조</span></td></tr>
+                    <tr><td>체선 시간</td><td class="r val m">41h 10m</td><td class="r val m chg">29h 40m</td></tr>
+                    <tr class="total"><td>청구 금액</td><td class="r val m">$54,889</td><td class="r val m">$37,701</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="p-foot"><span class="note">파란 값은 계약 · SOF 기준으로 고친 값입니다. 차이 <b class="mono" style="color:var(--c-fg)">−$17,188</b></span></div>
+            </div>
           </div>
-          <div class="p-foot">
-            <span class="note">파란 값은 계약·SOF 기준으로 고친 값입니다. 차이 <b class="mono" style="color:var(--c-fg)">−$17,188</b></span>
+          <div class="feat-pane" id="fp-2" role="tabpanel" aria-labelledby="ft-2">
+            <div class="panel">
+              <div class="p-head"><span class="p-code">CP-TERMS</span><span class="p-title">STELLA MARIS · 용선계약 조건</span><div class="right"><span class="st green">청구와 연결됨</span></div></div>
+              <div class="tbl-scroll">
+                <table class="tbl claim">
+                  <thead><tr><th>조항</th><th>내용</th><th class="r">출처</th></tr></thead>
+                  <tbody>
+                    <tr><td class="k">허용 정박 시간</td><td>양하 36시간, 선적과 합산하지 않음</td><td class="r val m">C/P 18조</td></tr>
+                    <tr><td class="k">NOR 공제</td><td>통지 후 6시간은 정박 시간에서 제외</td><td class="r val m">C/P 19조</td></tr>
+                    <tr><td class="k">기상 예외</td><td>강풍으로 하역이 멈춘 시간은 제외</td><td class="r val m">C/P 21조</td></tr>
+                    <tr><td class="k">체선료율</td><td><span class="m chg">$30,500</span> / 일, 일할 계산</td><td class="r val m">Recap 3항</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="p-foot"><span class="note"><span class="st amber" style="margin-right:6px">변경 감지</span>Recap 3항의 요율이 $31,000에서 $30,500으로 바뀌어 정산팀에 알렸습니다.</span></div>
+            </div>
+          </div>
+          <div class="feat-pane" id="fp-3" role="tabpanel" aria-labelledby="ft-3">
+            <div class="panel">
+              <div class="p-head"><span class="p-code">NOTICE</span><span class="p-title">확정 계획 v13 부서별 통보</span><div class="right"><span class="st green">발송 완료 4건</span></div></div>
+              <div class="tbl-scroll">
+                <table class="tbl">
+                  <thead><tr><th>받는 곳</th><th>첨부</th><th>빠진 정보</th><th class="r">발송</th></tr></thead>
+                  <tbody>
+                    <tr><td class="k">3부두 하역 1팀</td><td>접안 일정표</td><td class="src">금액, 판단 근거</td><td class="r val m">06:42</td></tr>
+                    <tr><td class="k">5부두 하역 1팀</td><td>접안 일정표</td><td class="src">금액, 판단 근거</td><td class="r val m">06:42</td></tr>
+                    <tr><td class="k">6부두 하역 2팀</td><td>접안 일정표</td><td class="src">금액, 판단 근거</td><td class="r val m">06:42</td></tr>
+                    <tr><td class="k">선박 대리점</td><td>접안 일정표</td><td class="src">금액, 판단 근거</td><td class="r val m">06:43</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="p-foot"><span class="note">확정 시점의 보고서와 일정은 스냅샷으로 남아 다음 결정의 유사 사례가 됩니다.</span></div>
+            </div>
+          </div>
+          <div class="feat-pane" id="fp-4" role="tabpanel" aria-labelledby="ft-4">
+            <div class="panel">
+              <div class="p-head"><span class="p-code">ROLES</span><span class="p-title">역할과 화면</span></div>
+              <div class="tbl-scroll">
+                <table class="tbl roles">
+                  <thead><tr><th>역할</th><th>사용하는 팀</th><th>열 수 없는 정보</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="role-code">SCHEDULER</span></td><td class="k">물류운영팀 (선박 스케줄)</td><td class="hide">체선료 청구, 계약 문서</td></tr>
+                    <tr><td><span class="role-code">VIEWER</span></td><td class="k">부두 하역팀 · 선박 대리점</td><td class="hide">금액, 내부 판단 근거</td></tr>
+                    <tr><td><span class="role-code">PAYER</span></td><td class="k">해상운송 정산팀</td><td class="hide">접안 계획 편집, 계약 문서</td></tr>
+                    <tr><td><span class="role-code">CONTRACT</span></td><td class="k">용선 계약팀</td><td class="hide">접안 계획 편집, 체선료 청구</td></tr>
+                    <tr><td><span class="role-code">ADMIN</span></td><td class="k">시스템 관리자</td><td class="hide">체선료 청구, 계약 문서</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="proof">
+            <div><b>확정 기록은 고칠 수 없게 보관</b><p>확정 시점의 일정과 근거를 스냅샷으로 남기고, 데이터베이스에서도 수정 · 삭제를 막았습니다.</p></div>
+            <div><b>AI 보고서의 숫자를 다시 확인</b><p>보고서 숫자를 실제 계산값과 대조하고, 맞지 않으면 규칙 기반 보고서로 바꿉니다.</p></div>
+            <div><b>실데이터는 외부 AI로 보내지 않음</b><p>청구서와 계약서는 내부에 보관하고, 문서 분석도 내부 언어 모델로 처리합니다.</p></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="sec wrap" id="roles" aria-labelledby="roles-title">
-    <div class="sec-head">
-      <h2 id="roles-title">같은 데이터를,<br>역할마다 필요한 만큼만 보여 줍니다</h2>
-      <p>관리자가 승인한 계정만 접속할 수 있고, 역할에 따라 메뉴와 볼 수 있는 정보가 나뉩니다. 체선료 청구와 계약 문서는 정산팀과 계약팀만 열 수 있고, 관리자도 열 수 없습니다.</p>
-    </div>
-    <div class="panel">
-      <div class="p-head"><span class="p-code">ROLES</span><span class="p-title">역할과 화면</span></div>
-      <div class="tbl-scroll">
-        <table class="tbl roles">
-          <thead><tr><th>역할</th><th>사용하는 팀</th><th>하는 일</th><th>열 수 없는 정보</th></tr></thead>
-          <tbody>
-            <tr><td><span class="role-code">SCHEDULER</span></td><td class="k">물류운영팀 (선박 스케줄)</td><td>계획 조건 관리, 후보 A·B·C 비교와 확정, 조건 변경 요청 처리, 보고서와 부서별 통보</td><td class="hide">체선료 청구, 계약 문서</td></tr>
-            <tr><td><span class="role-code">VIEWER</span></td><td class="k">부두 하역팀 · 선박 대리점</td><td>확정된 접안 일정과 담당 부두 현황 확인, 통보 메일과 일정표 수신</td><td class="hide">금액, 내부 판단 근거</td></tr>
-            <tr><td><span class="role-code">PAYER</span></td><td class="k">해상운송 정산팀</td><td>청구서·SOF 접수, 계약 조건 대조, 시나리오 비교, 협상·지급 상태 관리</td><td class="hide">접안 계획 편집, 계약 문서</td></tr>
-            <tr><td><span class="role-code">CONTRACT</span></td><td class="k">용선 계약팀</td><td>C/P·Recap 등록, 거래 단위 묶기, 계약 조건 검토와 청구 연계</td><td class="hide">접안 계획 편집, 체선료 청구</td></tr>
-            <tr><td><span class="role-code">ADMIN</span></td><td class="k">시스템 관리자</td><td>가입 승인과 권한 관리, 기준정보 적재, 외부 서비스 상태 확인</td><td class="hide">체선료 청구, 계약 문서</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec wrap" id="trust" aria-labelledby="trust-title">
-    <div class="sec-head">
-      <h2 id="trust-title">결정한 근거는<br>나중에도 그대로 남습니다</h2>
-      <p>체선료는 몇 달 뒤 협상 자리에서 다시 따지게 됩니다. 그때 꺼내 볼 근거가 바뀌지 않도록 저장합니다.</p>
-    </div>
-    <div class="proof">
-      <div>
-        <h3>확정한 계획은 고칠 수 없게 보관합니다</h3>
-        <p>확정 시점의 일정과 판단 근거를 스냅샷으로 남기고, 데이터베이스에서도 수정·삭제 권한을 막아 두었습니다. 다음 결정 때 유사 사례로 다시 불러옵니다.</p>
-      </div>
-      <div>
-        <h3>AI 보고서의 숫자를 다시 확인합니다</h3>
-        <p>비교 보고서에 들어간 숫자를 실제 입력값과 계산 결과에 하나씩 대조합니다. 하나라도 맞지 않으면 규칙 기반 보고서로 바꿔서 보여 줍니다.</p>
-      </div>
-      <div>
-        <h3>실데이터는 외부 AI로 보내지 않습니다</h3>
-        <p>청구서와 계약서 원본은 내부에 보관하고, 문서 분석도 외부 AI 서비스가 아닌 내부에서 돌리는 언어 모델로 처리합니다.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="finale" id="demo" aria-labelledby="demo-title">
-    <div class="stage" id="port" role="img" aria-label="3D 부두 모형: 정박지에서 기다리던 GOLDEN WAVE가 예인선과 함께 6부두 #62 선석에 접안했다가 출항하는 장면(시연용 가상 배치)">
-      <div class="p3-legend" aria-hidden="true"><span><i class="ring"></i>정박지 대기 구역</span><span><i class="path"></i>A안 이동 경로</span><span>선박명과 배치는 가상입니다</span></div>
+  <section class="step finale" id="demo" aria-labelledby="demo-title">
+    <div class="stage" id="port" role="img" aria-label="3D 부두 모형: GOLDEN WAVE가 예인선과 함께 6부두 #62 선석에 접안했다가 출항하는 장면(예시 배치)">
+      <div class="p3-legend" aria-hidden="true"><span><i class="ring"></i>정박지 대기 구역</span><span><i class="path"></i>A안 이동 경로</span><span>선박명과 배치는 예시입니다</span></div>
     </div>
     <div class="finale-card panel">
       <div class="p-head"><span class="p-code">DEMO-REQUEST</span><span class="p-title">데모 요청</span></div>
       <div class="in" id="demo-panel">
         <h2 id="demo-title">대기 중인 배를<br>먼저 들여보내 보세요</h2>
-        <p class="lead">정박지에서 기다리는 선박을 어느 선석에 먼저 붙여야 체선료가 줄어드는지, 항해가 끝난 뒤 청구서를 계약 조건과 어떻게 대조하는지 운영 콘솔로 직접 보여 드립니다.</p>
+        <p class="lead">우리 부두 조건으로 접안 후보를 비교하는 과정부터, 청구서를 계약 조건과 대조하는 과정까지 운영 콘솔로 직접 보여 드립니다.</p>
         <label class="mini-label" for="f-mail">업무 이메일</label>
         <form class="inline-form" id="demo-form" novalidate>
           <input id="f-mail" name="email" type="email" autocomplete="email" placeholder="name@company.com" aria-describedby="f-mail-err" required>
           <button class="btn primary" type="submit">데모 요청</button>
         </form>
         <p class="form-err" id="f-mail-err" aria-live="polite"></p>
-        <div class="done" role="status">
+        <div class="sent-msg" role="status">
           <span class="st green">접수됨</span>
-          <p id="done-msg">실제 서비스라면 입력하신 이메일로 시연 일정을 안내합니다. 이 페이지는 데모라 전송하지 않았습니다.</p>
+          <p id="done-msg">입력하신 이메일로 시연 일정을 안내합니다.</p>
           <button class="btn sm" type="button" id="demo-again">다른 이메일로 요청</button>
         </div>
-        <ul class="agenda-mini" aria-label="시연에서 보여 드리는 화면">
-          <li><span class="p-code">PLAN-COMPARE</span><span>후보 A·B·C를 비교하고 확정하기</span></li>
-          <li><span class="p-code">WHAT-IF</span><span>설비 고장 요청을 미리 계산하기</span></li>
-          <li><span class="p-code">CLAIM-REVIEW</span><span>청구서를 계약 조건과 대조하기</span></li>
+        <p class="src" style="margin-top:10px;font-size:12px;color:var(--c-fg-3)">이 사이트는 시연용이라 입력한 이메일을 전송하거나 저장하지 않습니다.</p>
+      </div>
+      <div class="team">
+        <b>SKALA Team LAYTIME</b>
+        <ul>
+          <li>고창인<span>PM</span></li><li>박희태<span>BE</span></li><li>신준엽<span>AI</span></li><li>이총규<span>FE</span></li><li>정민규<span>Infra</span></li><li>천성훈<span>BE</span></li>
         </ul>
-        <p class="fine">데모 페이지라 입력한 이메일은 전송하거나 저장하지 않습니다.</p>
+        <p class="stack">React · Spring Boot · OR-Tools CP-SAT · FastAPI · PostgreSQL · AWS EKS</p>
       </div>
     </div>
   </section>
@@ -598,208 +544,14 @@ html, body { margin: 0; background: #eef1f4; }
 
 <footer class="status">
   <div class="wrap">
-    <span class="brand"><img src="data:image/png;base64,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" alt="" width="20" height="20">D-MIN</span>
-    <span>team-laytime</span>
-    <span class="push">화면의 선박명 · 일정 · 금액은 시연용 가상 데이터입니다.</span>
+    <span class="brand"><img src="favicon.png" alt="" width="18" height="18">D-MIN</span>
+    <span>울산 CLX 선박 체선료 최적화 에이전트</span>
+    <a href="https://github.com/team-laytime" rel="noopener">GitHub</a>
+    <span class="push">화면의 선박명 · 일정 · 금액은 예시 데이터입니다.</span>
   </div>
 </footer>
-</div>
 
-<script>
-(() => {
-  const T0 = 6, T1 = 78, WIND = [26, 32], FREE = 4
-  const BERTHS = [['3부두', '31'], ['3부두', '32'], ['5부두', '51'], ['5부두', '52'], ['6부두', '61'], ['6부두', '62']]
-  const V = {
-    HANA: ['HANA PIONEER', '원유', 6, 22, 32000], GOLDEN: ['GOLDEN WAVE', '원유', 9, 24, 34000], BLUE: ['BLUE HORIZON', '원유', 13, 20, 32000],
-    OCEAN: ['OCEAN MIRAE', '나프타', 8, 16, 26000], KOREA: ['KOREA SPIRIT', '나프타', 12, 15, 26000], AMBER: ['AMBER TIDE', '나프타', 18, 14, 26000],
-    SEA: ['SEA DUBHE', '경유', 10, 12, 21000], PACIFIC: ['PACIFIC LINK', '경유', 14, 11, 21000], NORDIC: ['NORDIC STAR', '등유', 16, 10, 19000],
-    CORAL: ['CORAL BAY', '경유', 21, 10, 21000], MARE: ['MARE NOSTRUM', '벙커C', 24, 13, 22000],
-  }
-  // 후보별 배치: [선석, 접안 시각(12.03 00:00부터 시간)]
-  const PLANS = {
-    base: { HANA: ['61', 6], GOLDEN: ['61', 28], BLUE: ['61', 52], OCEAN: ['51', 8], KOREA: ['51', 24], AMBER: ['51', 39], SEA: ['31', 10], PACIFIC: ['31', 22], NORDIC: ['31', 33], CORAL: ['31', 43], MARE: ['32', 24] },
-    A: { HANA: ['61', 6], GOLDEN: ['62', 9], BLUE: ['61', 28], OCEAN: ['51', 8], KOREA: ['52', 12], AMBER: ['51', 24], SEA: ['31', 10], PACIFIC: ['32', 14], NORDIC: ['31', 22], CORAL: ['32', 25], MARE: ['52', 27] },
-    B: { HANA: ['61', 10], GOLDEN: ['62', 9], BLUE: ['61', 34], OCEAN: ['51', 8], KOREA: ['52', 17], AMBER: ['51', 32], SEA: ['31', 10], PACIFIC: ['32', 14], NORDIC: ['31', 24], CORAL: ['32', 32], MARE: ['52', 34] },
-    C: { HANA: ['61', 10], GOLDEN: ['62', 9], BLUE: ['61', 36], OCEAN: ['51', 8], KOREA: ['52', 17], AMBER: ['51', 32], SEA: ['31', 10], PACIFIC: ['32', 14], NORDIC: ['31', 32], CORAL: ['32', 32], MARE: ['52', 36] },
-  }
-  const inWind = (t) => t >= WIND[0] && t < WIND[1]
-  const isNight = (t) => { const h = t % 24; return h >= 18 || h < 6 }
-  const pad = (n) => String(n).padStart(2, '0')
-  const DAYS = ['12.03 목', '12.04 금', '12.05 토', '12.06 일']
-  const clock = (t) => `${DAYS[Math.floor(t / 24)].slice(0, 5)} ${pad(Math.floor(t % 24))}:${pad(Math.round((t % 1) * 60))}`
-  const usd = (n) => '$' + Math.round(n).toLocaleString('en-US')
-
-  const evaluate = (key) => {
-    const rows = Object.entries(PLANS[key]).map(([id, [berth, start]]) => {
-      const [name, cargo, eta, dur, rate] = V[id]
-      const wait = start - eta, dem = Math.max(0, wait - FREE), end = start + dur
-      return { id, name, cargo, eta, dur, rate, berth, start, end, wait, dem, cost: dem * rate / 24, mvStart: inWind(start), mvEnd: inWind(end), night: isNight(start) }
-    })
-    const sum = (f) => rows.reduce((a, r) => a + f(r), 0)
-    const wind = sum((r) => r.mvStart + r.mvEnd)
-    return { key, rows, cost: Math.round(sum((r) => r.cost)), wait: sum((r) => r.wait), wind, night: sum((r) => +r.night), risk: wind >= 3 ? 'HIGH' : wind ? 'MEDIUM' : 'LOW' }
-  }
-  const EV = Object.fromEntries(Object.keys(PLANS).map((k) => [k, evaluate(k)]))
-
-  // ── 그리기 ──
-  const g = document.getElementById('gantt')
-  const pct = (t) => ((t - T0) / (T1 - T0)) * 100
-  const PIER = 26, ROW = 52
-  const rowTop = {}
-  let html = '<div class="g-row axis"><div class="g-lab" style="font-family:var(--sans)">선석</div><div class="g-track">'
-  for (let t = T0 + 6; t < T1; t += 6) {
-    html += t % 24 === 0 ? `<span class="g-tick day" style="left:${pct(t)}%">${DAYS[t / 24].slice(0, 5)}<span style="font-family:var(--sans);font-weight:500;margin-left:4px">${DAYS[t / 24].slice(6)}</span></span>` : `<span class="g-tick" style="left:${pct(t)}%">${pad(t % 24)}</span>`
-  }
-  html += '</div></div>'
-  let y = 0, lastPier = ''
-  for (const [pier, id] of BERTHS) {
-    if (pier !== lastPier) { html += `<div class="g-row pier"><div class="g-lab">${pier}</div><div class="g-track"></div></div>`; y += PIER; lastPier = pier }
-    rowTop[id] = y
-    html += `<div class="g-row"><div class="g-lab"><span class="g-berth">#${id}</span></div><div class="g-track"></div></div>`
-    y += ROW
-  }
-  html += '<div class="g-layer">'
-  for (let d = 18; d < T1; d += 24) html += `<div class="g-night" style="left:${pct(Math.max(T0, d))}%;width:${pct(Math.min(T1, d + 12)) - pct(Math.max(T0, d))}%"></div>`
-  for (let t = T0 + 6; t < T1; t += 6) html += `<div class="g-vline${t % 24 === 0 ? ' day' : ''}" style="left:${pct(t)}%"></div>`
-  html += `<div class="g-wind" style="left:${pct(WIND[0])}%;width:${pct(WIND[1]) - pct(WIND[0])}%"><span>강풍</span></div></div><div class="g-bars" id="bars"></div><div class="tip" id="tip"></div>`
-  g.innerHTML = html
-  const bars = document.getElementById('bars'), tip = document.getElementById('tip')
-
-  const els = {}
-  for (const id of Object.keys(V)) {
-    const wait = document.createElement('div'); wait.className = 'v-wait'
-    const bar = document.createElement('button'); bar.type = 'button'; bar.className = 'v-bar'; bar.dataset.id = id
-    bar.innerHTML = `<span class="dem-fill"></span><span class="t">${V[id][0]}${V[id][3] >= 12 ? `<small>${V[id][1]}</small>` : ''}<small class="w"></small></span>`
-    const m1 = document.createElement('i'); m1.className = 'v-mv'
-    const m2 = document.createElement('i'); m2.className = 'v-mv'
-    bars.append(wait, bar, m1, m2)
-    els[id] = { wait, bar, m1, m2 }
-  }
-
-  let cur = null
-  const place = (ev) => {
-    for (const r of ev.rows) {
-      const { wait, bar, m1, m2 } = els[r.id]
-      const top = rowTop[r.berth] + 8
-      bar.style.left = pct(r.start) + '%'; bar.style.width = (pct(r.end) - pct(r.start)) + '%'; bar.style.top = top + 'px'
-      bar.classList.toggle('dem', r.dem > 0)
-      bar.querySelector('.dem-fill').style.width = (r.dem / r.dur) * 100 + '%'
-      bar.setAttribute('aria-label', `${r.name}, 선석 ${r.berth}, 접안 ${clock(r.start)}, 대기 ${r.wait}시간${r.dem ? `, 체선료 ${usd(r.cost)}` : ''}`)
-      wait.style.left = pct(r.eta) + '%'; wait.style.width = (pct(r.start) - pct(r.eta)) + '%'; wait.style.top = (top + 34) + 'px'
-      wait.style.opacity = r.wait > 0 ? 1 : 0
-      wait.classList.toggle('long', r.dem > 0)
-      bar.querySelector('.w').textContent = r.dem ? `대기 ${r.wait}h` : ''
-      for (const [m, on, t] of [[m1, r.mvStart, r.start], [m2, r.mvEnd, r.end]]) {
-        m.style.left = pct(t) + '%'; m.style.top = (top + 14) + 'px'; m.style.opacity = on ? 1 : 0
-      }
-    }
-  }
-
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const tween = (el, from, to, fmt) => {
-    if (reduce || from === to) { el.innerHTML = fmt(to); return }
-    const t0 = performance.now(), D = 900
-    const step = (now) => {
-      const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 4)
-      el.innerHTML = fmt(from + (to - from) * e)
-      if (k < 1) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-  }
-  const delta = (el, d, unit) => {
-    if (!d) { el.textContent = ''; el.className = 'd flat'; return }
-    el.innerHTML = `<span class="u" style="font-size:12px;margin:0 4px 0 0">기존 대비</span>${d < 0 ? '−' : '+'}${unit(Math.abs(d))}`
-    el.className = 'd ' + (d < 0 ? 'good' : 'bad')
-  }
-  const RISK = { HIGH: ['red', '높음 · 확인 필요'], MEDIUM: ['amber', '보통'], LOW: ['green', '낮음'] }
-
-  const report = (ev) => {
-    const A = EV.A, base = EV.base
-    const worst = ev.rows.reduce((a, r) => (r.wait > a.wait ? r : a))
-    switch (ev.key) {
-      case 'base': return `도착 순서대로 고정 선석에 붙이면 원유선 세 척이 6부두 #61 한 곳에 몰립니다. <strong>${worst.name}</strong>은 도착 예정 시각(ETA)보다 <strong>${worst.wait}시간</strong> 늦게 접안하고, 예상 체선료는 <strong class="num">${usd(ev.cost)}</strong>입니다.`
-      case 'A': return `체선료가 가장 낮은 안입니다. 기존 계획보다 <strong class="num">${usd(base.cost - ev.cost)}</strong> 줄어듭니다. 다만 강풍 예보 구간(12.04 02:00–08:00)에 접안·이안이 <strong>${ev.wind}건</strong> 겹치므로, 확정하기 전에 담당자 확인이 필요합니다.`
-      case 'B': return `강풍 구간의 접안·이안을 모두 피하고, 같은 선석의 선박 사이에 2시간씩 여유를 둡니다. A안보다 체선료가 <strong class="num">${usd(ev.cost - A.cost)}</strong> 늘지만, 기존 계획보다는 <strong class="num">${usd(base.cost - ev.cost)}</strong> 적습니다.`
-      case 'C': return `선박 사이 여유를 4시간으로 늘려, 한 척의 ETA가 늦어져도 뒤 선박까지 밀리지 않게 합니다. A안보다 체선료가 <strong class="num">${usd(ev.cost - A.cost)}</strong> 늘지만, 기존 계획보다는 <strong class="num">${usd(base.cost - ev.cost)}</strong> 적습니다.`
-    }
-  }
-
-  const sCost = document.getElementById('s-cost'), sWait = document.getElementById('s-wait'), sWind = document.getElementById('s-wind'), sNight = document.getElementById('s-night'), sRisk = document.getElementById('s-risk')
-  const select = (key) => {
-    const prev = cur, ev = EV[key]
-    cur = ev
-    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plan === key)))
-    place(ev)
-    tween(sCost, prev ? prev.cost : ev.cost, ev.cost, usd)
-    tween(sWait, prev ? prev.wait : ev.wait, ev.wait, (n) => Math.round(n) + '<span class="u">시간</span>')
-    sWind.innerHTML = ev.wind + '<span class="u">건</span>'; sWind.style.color = ev.wind ? 'var(--c-amber)' : ''
-    sNight.innerHTML = ev.night + '<span class="u">척</span>'
-    delta(document.getElementById('s-cost-d'), ev.cost - EV.base.cost, usd)
-    delta(document.getElementById('s-wait-d'), ev.wait - EV.base.wait, (n) => n + '<span class="u" style="font-size:12px">시간</span>')
-    sRisk.className = 'st ' + RISK[ev.risk][0]; sRisk.textContent = RISK[ev.risk][1]
-    document.getElementById('report').innerHTML = report(ev)
-    const badge = document.getElementById('report-badge')
-    badge.className = key === 'base' ? 'st idle' : 'st green'
-    badge.textContent = key === 'base' ? '비교 기준' : '숫자 검증 통과'
-  }
-  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { auto = false; select(b.dataset.plan) }))
-
-  // 툴팁
-  const show = (bar) => {
-    const r = cur.rows.find((x) => x.id === bar.dataset.id)
-    tip.innerHTML = `<b>${r.name}</b><div class="sub">${r.cargo} · 선석 <span class="mono">#${r.berth}</span></div><dl>
-      <dt>ETA</dt><dd>${clock(r.eta)}</dd><dt>접안</dt><dd>${clock(r.start)}</dd><dt>이안</dt><dd>${clock(r.end)}</dd>
-      <dt>대기</dt><dd>${r.wait}h</dd><dt>체선료</dt><dd style="color:${r.dem ? 'var(--c-red)' : 'inherit'}">${r.dem ? usd(r.cost) : '<span style="font-family:var(--sans)">없음</span>'}</dd></dl>`
-    const gb = g.getBoundingClientRect(), bb = bar.getBoundingClientRect()
-    let x = bb.left - gb.left + Math.min(bb.width, 160) / 2 - 124
-    x = Math.max(8, Math.min(x, gb.width - 256))
-    const below = bb.top - gb.top < 150
-    tip.style.left = x + 'px'
-    tip.style.top = below ? (bb.bottom - gb.top + 8) + 'px' : (bb.top - gb.top - tip.offsetHeight - 8) + 'px'
-    tip.classList.add('on')
-  }
-  const hide = () => tip.classList.remove('on')
-  bars.addEventListener('pointerover', (e) => { const b = e.target.closest('.v-bar'); if (b) show(b) })
-  bars.addEventListener('pointerout', (e) => { if (e.target.closest('.v-bar') && !e.relatedTarget?.closest?.('.v-bar')) hide() })
-  bars.addEventListener('focusin', (e) => { const b = e.target.closest('.v-bar'); if (b) show(b) })
-  bars.addEventListener('focusout', hide)
-
-  // 첫 장면: 기존 계획을 잠깐 보여 준 뒤 A안으로 다시 배치한다
-  let auto = true
-  select('base')
-  if (!reduce) setTimeout(() => { if (auto) select('A') }, 1400)
-  else select('A')
-
-  // What-If
-  const wiState = document.getElementById('wi-state'), wiApply = document.getElementById('wi-apply'), wiSkip = document.getElementById('wi-skip'), wiUndo = document.getElementById('wi-undo')
-  const decide = (state, text) => {
-    wiState.className = 'st ' + state; wiState.textContent = text
-    const done = state !== 'amber'
-    wiApply.hidden = wiSkip.hidden = done
-    wiUndo.hidden = !done
-    ;(done ? wiUndo : wiApply).focus()
-  }
-  wiApply.addEventListener('click', () => decide('green', 'C안에 반영함 · 계획 v13'))
-  wiSkip.addEventListener('click', () => decide('idle', '반영 안 함'))
-  wiUndo.addEventListener('click', () => decide('amber', '결정 전'))
-
-  // 데모 요청
-  const form = document.getElementById('demo-form'), panel = document.getElementById('demo-panel'), mail = document.getElementById('f-mail'), err = document.getElementById('f-mail-err')
-  form.addEventListener('submit', (e) => {
-    e.preventDefault()
-    const v = mail.value.trim()
-    const msg = !v ? '업무 이메일을 입력해 주세요.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '이메일 형식이 아닙니다. name@company.com처럼 입력해 주세요.' : ''
-    err.textContent = msg
-    mail.setAttribute('aria-invalid', String(!!msg))
-    if (msg) { mail.focus(); return }
-    document.getElementById('done-msg').textContent = `실제 서비스라면 ${v}(으)로 시연 일정을 안내합니다. 이 페이지는 데모라 전송하지 않았습니다.`
-    panel.classList.add('sent')
-    document.getElementById('demo-again').focus()
-  })
-  mail.addEventListener('input', () => { if (err.textContent) { err.textContent = ''; mail.setAttribute('aria-invalid', 'false') } })
-  document.getElementById('demo-again').addEventListener('click', () => { form.reset(); panel.classList.remove('sent'); mail.focus() })
-})()
-</script>
+<script src="app.js"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 <script type="module">
 import { mountPort } from './port3d.js'
