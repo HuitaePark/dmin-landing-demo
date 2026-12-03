@@ -1,4 +1,4 @@
-// 3D 부두 모형(건축 모형 톤): 흰 솔리드 + 부드러운 그림자 + 옅은 모서리 선. 배치와 선박명은 시연용 가상 값이다.
+// 3D 부두 모형: 흰 건축 모형 톤의 부두·탱크 위에 광택 도장한 유조선을 올린다. 배치와 선박명은 시연용 가상 값이다.
 import * as THREE from 'three'
 
 const P = {
@@ -32,62 +32,196 @@ const at = (obj, x, y, z, ry = 0) => { obj.position.set(x, y, z); obj.rotation.y
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d)
 
 // ── 선박 ─────────────────────────────────────────
-function hullShape(len, beam, scale = 1) {
-  const s = new THREE.Shape()
-  const h = (len / 2) * scale, b = (beam / 2) * scale
-  s.moveTo(-b * 0.92, -h)
-  s.quadraticCurveTo(-b, -h, -b, -h + 0.8)
-  s.lineTo(-b, h - len * 0.2)
-  s.bezierCurveTo(-b, h - len * 0.06, -b * 0.35, h - 0.2, 0, h)
-  s.bezierCurveTo(b * 0.35, h - 0.2, b, h - len * 0.06, b, h - len * 0.2)
-  s.lineTo(b, -h + 0.8)
-  s.quadraticCurveTo(b, -h, b * 0.92, -h)
-  s.closePath()
-  return s
+// 포스터의 유조선처럼: 남색 선체 + 붉은 선저, 흰 거주구, 광택 도장. 선체는 단면을 이어 붙여(로프트) 선수 플레어와 현호를 만든다.
+const SHIP = {
+  hull: 0x1c2843, bottom: 0xa42f2d, deck: 0x7a3a33, white: 0xf2f4f6, glass: 0x172030, steel: 0xc5ccd4,
+  boat: 0xe0662a, tugTop: 0x8b2a2a, tugBottom: 0x23272e, black: 0x1a1d22,
 }
-function extrudeUp(shape, depth, bevel = 0) {
-  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 14 })
-  g.rotateX(-Math.PI / 2) // 선수(+y) → -z, 높이 → +y
+const paintCache = new Map()
+const paint = (color, { rough = 0.42, clear = 0.55, vertexColors = false } = {}) => {
+  const k = `${color}:${rough}:${clear}:${vertexColors}`
+  if (!paintCache.has(k)) paintCache.set(k, new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.04, clearcoat: clear, clearcoatRoughness: 0.3, vertexColors }))
+  return paintCache.get(k)
+}
+const part = (geom, material, cast = true) => {
+  const m = new THREE.Mesh(geom, material)
+  m.castShadow = cast
+  m.receiveShadow = true
+  return m
+}
+const boxAt = (w, h, d, material, x, y, z, cast = true) => at(part(box(w, h, d), material, cast), x, y, z)
+
+const hullCache = new Map()
+function hullParts(L, B, F, topColor, bottomColor, boot) {
+  const key = [L, B, F, topColor, bottomColor, boot].join(':')
+  if (hullCache.has(key)) return hullCache.get(key)
+  const D = 1.1, N = 56
+  const s = (k) => Math.sin(Math.min(1, Math.max(0, k)) * Math.PI / 2)
+  const wl = (t) => (t < 0.26 ? (B / 2) * Math.pow(s(t / 0.26), 0.85) : t > 0.9 ? (B / 2) * (1 - 0.06 * ((t - 0.9) / 0.1) ** 2) : B / 2)
+  const dk = (t) => (t < 0.16 ? (B / 2) * Math.pow(s(t / 0.16), 0.7) : t > 0.9 ? (B / 2) * (1 - 0.05 * ((t - 0.9) / 0.1) ** 2) : B / 2)
+  const top = (t) => F + 0.5 * Math.max(0, 1 - t / 0.22) ** 2 // 선수 쪽으로 올라가는 현호
+  const nOf = (t) => 2 + 7 * Math.min(1, t / 0.35) // 선수는 V자, 중앙부는 상자형 단면
+  const section = (t) => {
+    const w = Math.max(wl(t), 0.015), wd = Math.max(dk(t), 0.015), n = nOf(t), h = top(t)
+    const pts = []
+    for (let j = 0; j <= 8; j++) { const th = (j / 8) * Math.PI / 2; pts.push([w * Math.pow(Math.sin(th), 2 / n), -D * Math.pow(Math.cos(th), 2 / n)]) }
+    const flare = (y) => w + (wd - w) * (y / h)
+    for (const y of [0.3, boot - 0.01, boot + 0.01]) pts.push([flare(y), y])
+    for (let j = 1; j <= 4; j++) { const y = boot + 0.01 + (h - boot - 0.01) * (j / 4); pts.push([flare(y), y]) }
+    return pts
+  }
+  const cTop = new THREE.Color(topColor), cBot = new THREE.Color(bottomColor)
+  const pos = [], col = [], idx = []
+  const R = section(0).length
+  const push = (x, y, z) => { pos.push(x, y, z); const c = y < boot ? cBot : cTop; col.push(c.r, c.g, c.b) }
+  for (const side of [1, -1]) {
+    const base = pos.length / 3
+    for (let i = 0; i <= N; i++) { const t = i / N; for (const [x, y] of section(t)) push(side * x, y, -L / 2 + t * L) }
+    for (let i = 0; i < N; i++) for (let j = 0; j < R - 1; j++) {
+      const a = base + i * R + j, b = a + R, c = a + 1, d = b + 1
+      if (side > 0) idx.push(a, c, b, c, d, b)
+      else idx.push(a, b, c, c, b, d)
+    }
+  }
+  // 선미(트랜섬) 막기
+  const ring = [...section(1).map(([x, y]) => [x, y]), ...section(1).reverse().map(([x, y]) => [-x, y])]
+  const center = pos.length / 3
+  push(0, (top(1) - D) / 2, L / 2)
+  const first = pos.length / 3
+  for (const [x, y] of ring) push(x, y, L / 2)
+  for (let k = 0; k < ring.length - 1; k++) idx.push(center, first + k, first + k + 1)
+  const hull = new THREE.BufferGeometry()
+  hull.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  hull.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+  hull.setIndex(idx)
+  hull.computeVertexNormals()
+  // 갑판(현호를 따라 휘어진 면)
+  const dpos = [], didx = []
+  for (let i = 0; i <= N; i++) { const t = i / N, z = -L / 2 + t * L, w = Math.max(dk(t), 0.015) * 0.985; dpos.push(-w, top(t), z, w, top(t), z) }
+  for (let i = 0; i < N; i++) { const a = i * 2, b = a + 1, c = a + 2, d = a + 3; didx.push(a, c, b, b, c, d) }
+  const deck = new THREE.BufferGeometry()
+  deck.setAttribute('position', new THREE.Float32BufferAttribute(dpos, 3))
+  deck.setIndex(didx)
+  deck.computeVertexNormals()
+  // 난간: 갑판 가장자리 손잡이 줄 + 기둥
+  const rail = [], posts = []
+  for (const side of [1, -1]) for (let i = 2; i <= N - 1; i++) {
+    const t0 = i / N, t1 = (i + 1) / N
+    const p0 = [side * dk(t0) * 0.97, top(t0) + 0.34, -L / 2 + t0 * L], p1 = [side * dk(t1) * 0.97, top(t1) + 0.34, -L / 2 + t1 * L]
+    if (i < N - 1) rail.push(...p0, ...p1)
+    if (i % 2 === 0) posts.push(p0[0], top(t0), p0[2], ...p0)
+  }
+  const railGeo = new THREE.BufferGeometry()
+  railGeo.setAttribute('position', new THREE.Float32BufferAttribute([...rail, ...posts], 3))
+  const parts = { hull, deck, rail: railGeo, top, dk, L, B, F }
+  hullCache.set(key, parts)
+  return parts
+}
+
+function namePlate(text) {
+  const c = document.createElement('canvas')
+  c.width = 1024; c.height = 128
+  const x = c.getContext('2d')
+  x.fillStyle = '#ffffff'
+  x.font = '700 84px "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif'
+  x.textAlign = 'center'
+  x.textBaseline = 'middle'
+  x.fillText(text, 512, 68)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+}
+const railMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+
+function tanker({ name = '', band = SHIP.white, len = 24, beam = 4.4 } = {}) {
+  const g = new THREE.Group()
+  const H = hullParts(len, beam, 2.0, SHIP.hull, SHIP.bottom, 0.62)
+  const F = H.F, L = len, B = beam
+  g.add(part(H.hull, paint(0xffffff, { rough: 0.36, clear: 0.7, vertexColors: true })))
+  g.add(part(H.deck, paint(SHIP.deck, { rough: 0.7, clear: 0 }), false))
+  g.add(new THREE.LineSegments(H.rail, railMat))
+  // 구상선수(불버스 바우): 선저와 같은 붉은색, 수면 위로 윗부분만 드러난다
+  const bulb = part(new THREE.SphereGeometry(0.62, 24, 16), paint(SHIP.bottom, { rough: 0.4, clear: 0.6 }))
+  bulb.scale.set(0.95, 0.8, 1.9)
+  g.add(at(bulb, 0, -0.32, -L / 2 + 0.35))
+  const white = paint(SHIP.white, { rough: 0.5, clear: 0.4 }), glass = paint(SHIP.glass, { rough: 0.15, clear: 1 }), steel = paint(SHIP.steel, { rough: 0.55, clear: 0.2 })
+  // 선수 갑판: 양묘기 · 앞 돛대 · 닻
+  for (const s of [-1, 1]) {
+    g.add(boxAt(0.55, 0.32, 0.6, steel, s * 0.7, H.top(0.08) + 0.16, -L / 2 + 2.1))
+    const anchor = boxAt(0.1, 0.55, 0.42, paint(SHIP.black, { rough: 0.5, clear: 0.2 }), s * (H.dk(0.07) + 0.02), H.top(0.07) - 0.55, -L / 2 + 0.07 * L)
+    anchor.rotation.y = s * 0.25
+    g.add(anchor)
+  }
+  g.add(at(part(new THREE.CylinderGeometry(0.06, 0.08, 1.9, 8), steel), 0, H.top(0.12) + 0.95, -L / 2 + 0.12 * L))
+  // 화물 갑판: 배관 4줄, 가운데 통로, 매니폴드와 호스 크레인
+  for (const x of [-0.75, -0.35, 0.35, 0.75]) g.add(boxAt(0.12, 0.12, L * 0.6, steel, x, F + 0.12, -L * 0.07, false))
+  g.add(boxAt(0.42, 0.06, L * 0.62, steel, 0, F + 0.9, -L * 0.06))
+  for (let z = -L * 0.34; z <= L * 0.22; z += L * 0.08) g.add(boxAt(0.06, 0.9, 0.06, steel, 0, F + 0.45, z, false))
+  g.add(boxAt(B * 0.72, 0.2, 0.55, steel, 0, F + 0.28, -L * 0.05))
+  for (const s of [-1, 1]) {
+    const crane = new THREE.Group()
+    crane.add(at(part(new THREE.CylinderGeometry(0.13, 0.17, 2.2, 10), white), 0, 1.1, 0))
+    const boom = at(part(box(0.16, 0.16, 3.0), white), 0, 2.1, 1.15)
+    boom.rotation.x = -0.5
+    crane.add(boom)
+    g.add(at(crane, s * B * 0.3, F, -L * 0.05, s > 0 ? 0.7 : Math.PI - 0.7))
+  }
+  // 거주구 4층 + 선교 날개 + 창 띠
+  const zh = L / 2 - 2.9
+  const tiers = [[B * 0.86, 0.95, 3.4, 0], [B * 0.8, 0.8, 3.1, 0.1], [B * 0.76, 0.8, 2.8, 0.18], [B * 1.12, 0.72, 1.7, -0.5]]
+  let y = F
+  for (const [w, h, d, dz] of tiers) {
+    const z = zh + dz
+    g.add(boxAt(w, h, d, white, 0, y + h / 2, z))
+    const bridge = w > B
+    g.add(boxAt(w * (bridge ? 0.94 : 0.86), bridge ? 0.3 : 0.17, 0.02, glass, 0, y + h * 0.6, z - d / 2 - 0.012, false))
+    for (const s of [-1, 1]) g.add(boxAt(0.02, 0.16, d * 0.8, glass, s * (w / 2 + 0.012), y + h * 0.6, z, false))
+    y += h
+  }
+  // 레이더 돛대
+  g.add(at(part(new THREE.CylinderGeometry(0.05, 0.06, 1.5, 8), white), 0, y + 0.75, zh - 0.3))
+  g.add(boxAt(1.3, 0.06, 0.08, white, 0, y + 1.2, zh - 0.3, false))
+  g.add(boxAt(0.9, 0.05, 0.16, steel, 0, y + 1.5, zh - 0.3, false))
+  // 항해등(좌현 빨강 · 우현 초록), 은은하게만
+  for (const [s, c] of [[-1, 0xd23a3a], [1, 0x2f9e6a]]) {
+    const lamp = new THREE.Mesh(box(0.1, 0.1, 0.1), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.6 }))
+    g.add(at(lamp, s * (B * 0.56 + 0.04), y - 0.3, zh - 1.1))
+  }
+  // 연돌: 남색 + 회사 띠 + 검은 꼭대기
+  const funnelZ = L / 2 - 1.25
+  g.add(boxAt(1.15, 1.9, 1.4, paint(SHIP.hull, { rough: 0.38, clear: 0.6 }), 0, F + 2.4 + 0.95, funnelZ))
+  g.add(boxAt(1.17, 0.42, 1.42, paint(band, { rough: 0.4, clear: 0.5 }), 0, F + 2.4 + 1.2, funnelZ, false))
+  g.add(boxAt(1.17, 0.14, 1.42, paint(SHIP.black, { rough: 0.6, clear: 0 }), 0, F + 2.4 + 1.92, funnelZ, false))
+  // 자유낙하식 구명정(선미 경사대)
+  const boat = part(new THREE.CapsuleGeometry(0.32, 1.2, 6, 14), paint(SHIP.boat, { rough: 0.45, clear: 0.5 }))
+  boat.rotation.x = Math.PI / 2 - 0.5
+  g.add(at(boat, 0, F + 1.05, L / 2 - 0.35))
+  // 선명(우현 · 좌현)
+  if (name) {
+    const m = namePlate(name)
+    for (const s of [1, -1]) {
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.7), m)
+      plate.rotation.y = s * Math.PI / 2
+      g.add(at(plate, s * (B / 2 + 0.015), F - 0.55, -L / 2 + 0.3 * L, s * Math.PI / 2))
+    }
+  }
   return g
 }
 
-function tanker({ len = 22, beam = 4.2, tone = P.ship } = {}) {
+function tug() {
   const g = new THREE.Group()
-  const draft = -0.55, free = 1.9
-  // 선체 + 수선 띠
-  g.add(at(solid(extrudeUp(hullShape(len, beam), free, 0.12), P.white, { edge: tone, edgeOpacity: 0.85, threshold: 40 }), 0, draft, 0))
-  g.add(at(solid(extrudeUp(hullShape(len, beam, 1.012), 0.32), P.dark, { cast: false }), 0, -0.05, 0))
-  const deckY = draft + free + 0.12
-  g.add(at(solid(extrudeUp(hullShape(len, beam, 0.93), 0.06), P.deck, { cast: false }), 0, deckY, 0))
-  // 선수루
-  g.add(at(solid(box(beam * 0.62, 0.7, 2.4), P.white, { edge: tone, edgeOpacity: 0.6 }), 0, deckY + 0.35, -len / 2 + 2.6))
-  // 갑판 배관 3줄 + 통로
-  for (const x of [-0.55, 0, 0.55]) g.add(at(solid(box(0.16, 0.16, len * 0.56), P.steel, { cast: true }), x * beam * 0.3, deckY + 0.22, -len * 0.06))
-  g.add(at(solid(box(0.5, 0.08, len * 0.6), P.steel), 0, deckY + 0.75, -len * 0.05))
-  // 매니폴드 크레인
-  const crane = new THREE.Group()
-  crane.add(at(solid(new THREE.CylinderGeometry(0.16, 0.2, 2.4, 10), P.steel), 0, 1.2, 0))
-  const boom = at(solid(box(0.18, 0.18, 3.4), P.steel), 0, 2.3, 1.3)
-  boom.rotation.x = -0.45
-  crane.add(boom)
-  g.add(at(crane, beam * 0.3, deckY, -len * 0.04, 0.9))
-  // 거주구 + 선교 + 연돌
-  const zh = len / 2 - 2.7
-  g.add(at(solid(box(beam * 0.86, 1.3, 3.6), P.white, { edge: tone, edgeOpacity: 0.7 }), 0, deckY + 0.65, zh))
-  g.add(at(solid(box(beam * 0.8, 1.1, 3.0), P.white, { edge: tone, edgeOpacity: 0.7 }), 0, deckY + 1.85, zh + 0.2))
-  g.add(at(solid(box(beam * 1.04, 0.9, 1.5), P.white, { edge: tone, edgeOpacity: 0.7 }), 0, deckY + 2.85, zh - 0.6))
-  g.add(at(solid(box(beam * 0.98, 0.26, 0.04), P.dark, { cast: false }), 0, deckY + 2.95, zh - 1.37))
-  g.add(at(solid(box(1.0, 1.7, 1.3), P.white, { edge: tone, edgeOpacity: 0.7 }), 0, deckY + 3.25, zh + 1.1))
-  g.add(at(solid(box(1.04, 0.42, 1.34), tone, { cast: false }), 0, deckY + 3.85, zh + 1.1))
-  return g
-}
-
-function tug(tone = P.ship) {
-  const g = new THREE.Group()
-  g.add(at(solid(extrudeUp(hullShape(4.6, 1.9), 0.9, 0.08), P.white, { edge: tone, edgeOpacity: 0.8, threshold: 40 }), 0, -0.3, 0))
-  g.add(at(solid(extrudeUp(hullShape(4.6, 1.9, 1.03), 0.28), P.dark, { cast: false }), 0, -0.08, 0))
-  g.add(at(solid(box(1.2, 0.8, 1.5), P.white, { edge: tone, edgeOpacity: 0.7 }), 0, 1.0, 0.2))
-  g.add(at(solid(box(0.4, 0.7, 0.4), tone), 0, 1.6, 0.7))
+  const H = hullParts(5, 2.0, 1.0, SHIP.tugTop, SHIP.tugBottom, 0.3)
+  g.add(part(H.hull, paint(0xffffff, { rough: 0.4, clear: 0.6, vertexColors: true })))
+  g.add(part(H.deck, paint(SHIP.deck, { rough: 0.7, clear: 0 }), false))
+  const white = paint(SHIP.white, { rough: 0.5, clear: 0.4 }), glass = paint(SHIP.glass, { rough: 0.15, clear: 1 })
+  g.add(boxAt(1.3, 0.7, 1.7, white, 0, 1.0 + 0.35, -0.2))
+  g.add(boxAt(1.1, 0.55, 1.1, white, 0, 1.7 + 0.27, -0.3))
+  g.add(boxAt(1.0, 0.2, 0.02, glass, 0, 2.05, -0.86, false))
+  g.add(boxAt(0.3, 0.7, 0.3, paint(SHIP.black, { rough: 0.6, clear: 0 }), 0, 2.2, 0.35))
+  // 선수 방현재(검은 고무)
+  g.add(at(part(new THREE.TorusGeometry(0.55, 0.16, 8, 16, Math.PI), paint(SHIP.black, { rough: 0.9, clear: 0 })), 0, 0.55, -2.35))
+  g.children.at(-1).rotation.set(-Math.PI / 2, 0, 0)
   return g
 }
 
@@ -242,14 +376,15 @@ export function mountPort(el, { labels = true, look: lookAt = [6, -10], view: vi
   }
 
   // 접안 중 선박
-  for (const id of ['31', '32', '51', '61']) scene.add(at(tanker({ tone: P.ship }), berthPos[id].x, 0, berthPos[id].z))
+  const BERTHED = { 31: 'SEA DUBHE', 32: 'PACIFIC LINK', 51: 'OCEAN MIRAE', 61: 'HANA PIONEER' }
+  for (const [id, name] of Object.entries(BERTHED)) scene.add(at(tanker({ name }), berthPos[id].x, 0, berthPos[id].z))
 
   // 정박지(체선 발생 대기)
   const ANCH = new THREE.Vector3(66, 0, -50)
   const ring = new THREE.BufferGeometry().setFromPoints(new THREE.EllipseCurve(0, 0, 21, 21).getPoints(96).map((v) => new THREE.Vector3(v.x, 0, v.y)))
   scene.add(at(dashed(ring, P.red, 1.6, 1.2, 0.7), ANCH.x, 0.06, ANCH.z))
-  scene.add(at(tanker({ tone: P.red, len: 20, beam: 4 }), ANCH.x + 4, 0, ANCH.z - 9, 0.7))
-  scene.add(at(tanker({ tone: P.red, len: 20, beam: 4 }), ANCH.x + 9, 0, ANCH.z + 6, -0.35))
+  scene.add(at(tanker({ name: 'BLUE HORIZON', len: 22, beam: 4.2 }), ANCH.x + 4, 0, ANCH.z - 9, 0.7))
+  scene.add(at(tanker({ name: 'AMBER TIDE', len: 22, beam: 4.2 }), ANCH.x + 9, 0, ANCH.z + 6, -0.35))
 
   // 항로 부이
   const buoy = () => {
@@ -267,46 +402,45 @@ export function mountPort(el, { labels = true, look: lookAt = [6, -10], view: vi
   scene.add(at(mark, target.x, 0.1, target.z))
   // 입항 경로: 화면 밖 → 정박지 옆 → #62. 출항 경로: #62 → 화면 밖
   const entry = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(170, 0, -190), new THREE.Vector3(100, 0, -104), new THREE.Vector3(66, 0, -80), new THREE.Vector3(50, 0, -56),
+    new THREE.Vector3(128, 0, -136), new THREE.Vector3(96, 0, -100), new THREE.Vector3(66, 0, -80), new THREE.Vector3(50, 0, -56),
     new THREE.Vector3(44, 0, -32), new THREE.Vector3(target.x + 1.5, 0, -14), new THREE.Vector3(target.x, 0, target.z),
   ])
   // 출항: 예인선이 선석에서 바깥으로 끌어낸 지점(PULL)에서 선수를 돌린 뒤 화면 밖으로 나간다
-  const PULL = new THREE.Vector3(target.x + 13, 0, target.z - 6)
+  const PULL = new THREE.Vector3(target.x + 15, 0, target.z - 6)
   const exit = new THREE.CatmullRomCurve3([
     PULL.clone(), new THREE.Vector3(PULL.x + 2, 0, -24), new THREE.Vector3(56, 0, -46),
-    new THREE.Vector3(62, 0, -86), new THREE.Vector3(84, 0, -200),
+    new THREE.Vector3(62, 0, -86), new THREE.Vector3(74, 0, -140),
   ])
   const entryPath = at(dashed(new THREE.BufferGeometry().setFromPoints(entry.getPoints(160)), P.accent, 1.4, 1.1, 0.85), 0, 0.08, 0)
   scene.add(entryPath)
-  const mover = tanker({ tone: P.accent })
+  const mover = tanker({ name: 'GOLDEN WAVE', band: P.accent })
   scene.add(mover)
-  const tugs = [tug(P.ship), tug(P.ship)]
+  const tugs = [tug(), tug()]
   tugs.forEach((t) => scene.add(t))
 
-  // 항적(웨이크): 지나온 자리를 흰 띠로 남기고 서서히 물색으로 돌아간다
+  // 항적(웨이크): 지나온 자리를 흰 띠로 남긴다. 물색으로 칠하면 조명받은 수면과 색이 어긋나 띠가 보이므로, 흰색의 투명도로만 사라지게 한다
   const WN = 48
   const wakeGeo = new THREE.BufferGeometry()
-  const wakePos = new Float32Array(WN * 2 * 3), wakeCol = new Float32Array(WN * 2 * 3)
+  const wakePos = new Float32Array(WN * 2 * 3), wakeCol = new Float32Array(WN * 2 * 4).fill(1)
   wakeGeo.setAttribute('position', new THREE.BufferAttribute(wakePos, 3))
-  wakeGeo.setAttribute('color', new THREE.BufferAttribute(wakeCol, 3))
+  wakeGeo.setAttribute('color', new THREE.BufferAttribute(wakeCol, 4))
   const idx = []
   for (let i = 0; i < WN - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) }
   wakeGeo.setIndex(idx)
-  const wake = new THREE.Mesh(wakeGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))
+  const wake = new THREE.Mesh(wakeGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }))
   wake.position.y = 0.05
+  wake.renderOrder = 1
   scene.add(wake)
   const trail = []
-  const cWater = new THREE.Color(P.water), cFoam = new THREE.Color(0xffffff)
   const updateWake = () => {
-    const tmp = new THREE.Color()
     for (let i = 0; i < WN; i++) {
       const p = trail[Math.min(i, trail.length - 1)] ?? { x: mover.position.x, z: mover.position.z, a: 0, s: 0 }
       const w = 0.9 + i * 0.16
       const nx = Math.cos(p.a), nz = -Math.sin(p.a)
       wakePos.set([p.x + nx * w, 0, p.z + nz * w, p.x - nx * w, 0, p.z - nz * w], i * 6)
-      const k = Math.max(0, 1 - i / WN) * p.s
-      tmp.copy(cWater).lerp(cFoam, k * 0.9)
-      wakeCol.set([tmp.r, tmp.g, tmp.b, tmp.r, tmp.g, tmp.b], i * 6)
+      const alpha = i < trail.length ? Math.max(0, 1 - i / WN) * p.s * 0.75 : 0
+      wakeCol[i * 8 + 3] = alpha
+      wakeCol[i * 8 + 7] = alpha
     }
     wakeGeo.attributes.position.needsUpdate = true
     wakeGeo.attributes.color.needsUpdate = true
@@ -331,8 +465,10 @@ export function mountPort(el, { labels = true, look: lookAt = [6, -10], view: vi
     const narrow = w < 700, mid = w < 1200
     const [lx, lz] = narrow ? [16, -16] : mid ? [lookAt[0] + 10, lookAt[1]] : lookAt
     look.set(lx, 0, lz)
-    view = narrow ? viewSize * 1.5 : mid ? viewSize * 1.08 : viewSize
+    view = narrow ? viewSize * 1.5 : mid ? viewSize * 1.3 : viewSize
     project(view)
+    // 좁은 화면에서는 선석 번호끼리 겹치므로 목표 선석(#62)만 남긴다
+    overlay.classList.toggle('narrow', narrow)
   }
   resize()
 
@@ -350,14 +486,30 @@ export function mountPort(el, { labels = true, look: lookAt = [6, -10], view: vi
   }
   for (const p of PIERS) label(p.name, new THREE.Vector3(p.x, 3, 17), 'pier')
   const berthTags = {}
-  for (const [id, v] of Object.entries(berthPos)) berthTags[id] = label('#' + id, new THREE.Vector3(v.x, 3, v.z - 14.5), id === '62' ? 'hot' : '')
+  for (const [id, v] of Object.entries(berthPos)) berthTags[id] = label('#' + id, new THREE.Vector3(v.x, 3, v.z - 14.5), id === '62' ? 'hot' : 'berth')
   label('정박지 · 대기 2척', new THREE.Vector3(ANCH.x, 3, ANCH.z - 23), 'warn')
   const moverTag = label('GOLDEN WAVE → #62', new THREE.Vector3(), 'hot')
   const proj = new THREE.Vector3()
   const placeLabels = () => {
     for (const o of L) {
       proj.copy(o.pos).project(cam)
-      o.el.style.transform = `translate(${((proj.x + 1) / 2) * size.w}px, ${((1 - proj.y) / 2) * size.h}px) translate(-50%, -50%)`
+      o.w ||= o.el.offsetWidth
+      let x = ((proj.x + 1) / 2) * size.w
+      const half = o.w / 2 + 6
+      // 장면 가장자리에 걸친 라벨은 안쪽으로 밀어 넣는다(완전히 화면 밖에 있는 대상은 그대로 둔다)
+      if (x > -half && x < size.w + half) x = Math.min(Math.max(x, half), size.w - half)
+      o.x = x
+      o.y = ((1 - proj.y) / 2) * size.h
+      o.el.style.transform = `translate(${o.x}px, ${o.y}px) translate(-50%, -50%)`
+    }
+    // 움직이는 선박 라벨과 겹치는 고정 라벨은 잠깐 흐리게 해서 글자가 포개지지 않게 한다
+    if (!moverTag) return
+    moverTag.w ||= moverTag.el.offsetWidth
+    for (const o of L) {
+      if (o === moverTag) continue
+      if (!o.w) continue
+      const hit = Math.abs(o.x - moverTag.x) < (o.w + moverTag.w) / 2 + 6 && Math.abs(o.y - moverTag.y) < 24
+      if (hit !== o.dim) { o.dim = hit; o.el.classList.toggle('dim', hit) }
     }
   }
 
@@ -367,7 +519,7 @@ export function mountPort(el, { labels = true, look: lookAt = [6, -10], view: vi
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
   const endHeading = (() => { entry.getTangentAt(0.999, tan); return Math.atan2(-tan.x, -tan.z) })()
   let lastU = 0, lastPhase = ''
-  const TAG = { in: 'GOLDEN WAVE → #62', hold: 'GOLDEN WAVE · #62 접안', out: 'GOLDEN WAVE · 출항' }
+  const TAG = { in: 'GOLDEN WAVE → #62', hold: 'GOLDEN WAVE · #62 <span class="ko">접안</span>', out: 'GOLDEN WAVE · <span class="ko">출항</span>' }
   const setMover = (t) => {
     const c = t % T_ALL
     const phase = c < T_IN ? 'in' : c < T_IN + T_HOLD ? 'hold' : 'out'
@@ -375,7 +527,7 @@ export function mountPort(el, { labels = true, look: lookAt = [6, -10], view: vi
     if (phase === 'in') u = ease(c / T_IN) * 0.9999
     else if (phase === 'out') { curve = exit; u = Math.max(0.0001, ease((c - T_IN - T_HOLD) / T_OUT) * 0.9999) }
     else moving = false
-    if (phase !== lastPhase) { if (phase === 'in') trail.length = 0; lastU = u; if (moverTag) moverTag.el.textContent = TAG[phase]; lastPhase = phase }
+    if (phase !== lastPhase) { if (phase === 'in') trail.length = 0; lastU = u; if (moverTag) { moverTag.el.innerHTML = TAG[phase]; moverTag.w = 0 } lastPhase = phase }
     if (moving) {
       curve.getPointAt(u, mover.position)
       curve.getTangentAt(u, tan)
@@ -406,7 +558,7 @@ export function mountPort(el, { labels = true, look: lookAt = [6, -10], view: vi
       }
     })
     // 항적
-    const stern = mover.position.clone().addScaledVector(tan, -10)
+    const stern = mover.position.clone().addScaledVector(tan, -12)
     trail.unshift({ x: stern.x, z: stern.z, a: mover.rotation.y, s: speed })
     if (trail.length > WN) trail.length = WN
     if (!moving) trail.forEach((p) => { p.s *= 0.95 })
