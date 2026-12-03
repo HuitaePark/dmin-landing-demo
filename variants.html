@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D-MIN 데모 요청 섹션 · 세 가지 안</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+
+.lp {
+  --c-chrome: #ffffff; --c-canvas: #eef1f4; --c-panel: #ffffff; --c-raised: #f5f7f9; --c-hover: #e8edf2;
+  --c-line: #e2e7ec; --c-line-2: #cdd5dd; --c-tick: #8f9cab;
+  --c-fg: #1b2129; --c-fg-2: #4a5768; --c-fg-3: #5f6d7e;
+  --c-accent: #c2410c; --c-action: #c23e16; --c-action-hover: #a83512; --c-action-active: #8f2d0f;
+  --c-accent-wash: rgba(194, 65, 12, 0.08);
+  --c-amber: #a85f00; --c-amber-wash: rgba(168, 95, 0, 0.09);
+  --c-red: #c42b36; --c-red-wash: rgba(196, 43, 54, 0.08);
+  --c-green: #0f7f50; --c-green-wash: rgba(15, 127, 80, 0.08);
+  --c-violet: #5b45c7; --c-blue: #1f5fc4;
+  --c-night: rgba(27, 33, 41, 0.05);
+  --sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light;
+  background: var(--c-canvas); color: var(--c-fg);
+  font: 400 15px/1.6 var(--sans); word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+html, body { margin: 0; background: #eef1f4; }
+.lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
+.lp ::selection { background: rgba(194, 65, 12, 0.18); color: var(--c-fg); }
+.lp :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.lp a { color: inherit; text-underline-offset: 3px; }
+.lp h1, .lp h2, .lp h3, .lp p { margin: 0; }
+.lp .num, .lp .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
+
+/* ── Top chrome ─────────────────────────────── */
+.bar { position: sticky; top: 0; z-index: 30; height: 52px; background: var(--c-chrome); border-bottom: 1px solid var(--c-line); }
+.bar .wrap { height: 100%; display: flex; align-items: center; gap: 28px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.brand img { width: 30px; height: 30px; }
+.nav { display: flex; gap: 22px; font-size: 14px; color: var(--c-fg-2); }
+.nav a { text-decoration: none; padding: 4px 0; }
+.nav a:hover { color: var(--c-fg); }
+.bar-act { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px;
+  border: 1px solid var(--c-line-2); border-radius: 2px; background: var(--c-panel); color: var(--c-fg);
+  font: 600 14px/1 var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.btn:hover { background: var(--c-hover); }
+.btn.primary { background: var(--c-action); border-color: var(--c-action); color: #fff; }
+.btn.primary:hover { background: var(--c-action-hover); border-color: var(--c-action-hover); }
+.btn.primary:active { background: var(--c-action-active); }
+.btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.btn.lg { height: 48px; padding: 0 22px; font-size: 15px; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Panel grammar (콘솔과 같은 문법) ──────────── */
+.panel { position: relative; background: var(--c-panel); border: 1px solid var(--c-line); }
+.panel::before, .panel::after { content: ''; position: absolute; width: 7px; height: 7px; pointer-events: none; z-index: 1; }
+.panel::before { top: -1px; left: -1px; border-top: 1px solid var(--c-tick); border-left: 1px solid var(--c-tick); }
+.panel::after { bottom: -1px; right: -1px; border-bottom: 1px solid var(--c-tick); border-right: 1px solid var(--c-tick); }
+.p-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 40px; padding: 6px 10px 6px 14px; background: var(--c-raised); border-bottom: 1px solid var(--c-line); }
+.p-code { font: 10.5px/1 var(--mono); letter-spacing: .08em; color: var(--c-accent); }
+.p-title { font-size: 14px; font-weight: 600; }
+.p-desc { font-size: 12.5px; color: var(--c-fg-3); }
+.p-head .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.st.amber { color: var(--c-amber); } .st.red { color: var(--c-red); } .st.green { color: var(--c-green); } .st.idle { color: var(--c-fg-3); } .st.violet { color: var(--c-violet); }
+.tag { font: 11px/1.6 var(--mono); padding: 0 6px; border: 1px solid var(--c-line-2); color: var(--c-fg-3); white-space: nowrap; }
+
+/* ── Hero ───────────────────────────────────── */
+.hero { padding-top: clamp(40px, 7vw, 88px); }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px 56px; align-items: end; }
+.hero h1 { font-size: clamp(34px, 5.2vw, 64px); line-height: 1.12; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--c-accent); }
+.hero-side p { font-size: 16.5px; line-height: 1.7; color: var(--c-fg-2); max-width: 46ch; }
+.hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 24px; }
+.hero-cta .link { font-size: 14px; font-weight: 600; color: var(--c-fg-2); text-decoration: underline; text-decoration-color: var(--c-line-2); }
+.hero-cta .link:hover { color: var(--c-fg); text-decoration-color: currentColor; }
+
+.cmp { margin-top: clamp(32px, 5vw, 56px); }
+.seg { display: inline-flex; border: 1px solid var(--c-line-2); background: var(--c-panel); }
+.seg button {
+  appearance: none; border: 0; border-left: 1px solid var(--c-line-2); background: transparent; color: var(--c-fg-2);
+  height: 30px; padding: 0 12px; font: 500 13px/1 var(--sans); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+}
+.seg button:first-child { border-left: 0; }
+.seg button b { font: 600 11.5px/1 var(--mono); }
+.seg button:hover { background: var(--c-hover); color: var(--c-fg); }
+.seg button[aria-pressed='true'] { background: var(--c-accent-wash); color: var(--c-accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--c-accent); }
+
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--c-line); }
+.stat { padding: 12px 14px 13px; border-left: 1px solid var(--c-line); min-width: 0; }
+.stat:first-child { border-left: 0; }
+.stat dt { font-size: 12px; color: var(--c-fg-3); }
+.stat dd { margin: 4px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+.stat .v { font: 500 22px/1.2 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.stat .d { font: 12px/1.2 var(--mono); }
+.stat .risk { font-size: 16px; font-weight: 600; line-height: 26.4px; }
+.d.good { color: var(--c-green); } .d.bad { color: var(--c-red); } .d.flat { color: var(--c-fg-3); }
+
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 14px; border-bottom: 1px solid var(--c-line); font-size: 12px; color: var(--c-fg-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 22px; height: 12px; border: 1.5px solid var(--c-fg-2); background: var(--c-panel); }
+.legend i.dem { background: repeating-linear-gradient(135deg, var(--c-red) 0 2px, transparent 2px 5px); }
+.legend i.wait { width: 18px; height: 0; border: 0; border-top: 1.5px dashed var(--c-fg-3); }
+.legend i.wind { border: 0; background: var(--c-amber-wash); outline: 1px solid rgba(168, 95, 0, .35); }
+.legend i.mv { width: 10px; height: 10px; border: 0; background: var(--c-amber); transform: rotate(45deg) scale(.8); }
+.legend .faint { margin-left: auto; color: var(--c-fg-3); }
+
+.gantt-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--c-line-2) transparent; }
+.gantt { position: relative; min-width: 1000px; --lab: 112px; }
+.g-row { display: flex; height: 52px; border-bottom: 1px solid var(--c-line); }
+.g-row.pier { height: 26px; background: var(--c-raised); border-bottom-color: var(--c-line-2); }
+.g-row.axis { height: 32px; border-bottom-color: var(--c-line-2); }
+.g-lab { position: sticky; left: 0; z-index: 6; flex: 0 0 var(--lab); display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--c-panel); border-right: 1px solid var(--c-line-2); font: 12px var(--mono); color: var(--c-fg-2); }
+.g-row.pier .g-lab { background: var(--c-raised); font: 600 12px var(--sans); color: var(--c-fg); }
+.g-berth { border: 1px dashed var(--c-tick); padding: 1px 7px; line-height: 18px; color: var(--c-fg); }
+.g-track { position: relative; flex: 1 1 auto; }
+.g-tick { position: absolute; top: 9px; transform: translateX(-50%); font: 11.5px var(--mono); color: var(--c-fg-3); white-space: nowrap; }
+.g-tick.day { transform: none; top: 0; bottom: 0; padding: 8px 0 0 6px; border-left: 1px solid var(--c-tick); color: var(--c-fg); font-weight: 600; }
+.g-layer { position: absolute; top: 32px; bottom: 0; left: var(--lab); right: 0; pointer-events: none; }
+.g-night { position: absolute; top: 0; bottom: 0; background: var(--c-night); }
+.g-vline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--c-line); }
+.g-vline.day { background: var(--c-tick); opacity: .6; }
+.g-wind { position: absolute; top: 0; bottom: 0; background: var(--c-amber-wash); border-left: 1px dashed rgba(168, 95, 0, .5); border-right: 1px dashed rgba(168, 95, 0, .5); }
+.g-wind span { position: absolute; top: 6px; left: 6px; font: 600 11px/1 var(--sans); color: var(--c-amber); white-space: nowrap; background: var(--c-panel); padding: 2px 5px; border: 1px solid rgba(168, 95, 0, .35); }
+.g-bars { position: absolute; top: 32px; bottom: 0; left: var(--lab); right: 0; }
+
+.v-wait { position: absolute; height: 0; border-top: 2px solid var(--c-line-2); transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), opacity .4s; }
+.v-wait::before { content: ''; position: absolute; left: -1px; top: -5px; height: 8px; border-left: 2px solid currentColor; color: var(--c-fg-3); }
+.v-wait.long { border-top-color: rgba(196, 43, 54, .55); }
+.v-wait.long::before { color: var(--c-red); }
+.v-bar {
+  appearance: none; position: absolute; height: 28px; display: flex; align-items: center; padding: 0 8px; margin: 0;
+  border: 1.5px solid var(--c-fg-2); border-radius: 0; background: var(--c-panel); color: var(--c-fg);
+  font: 600 12.5px/1 var(--sans); text-align: left; white-space: nowrap; overflow: hidden; cursor: default;
+  transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), border-color .2s, box-shadow .2s;
+}
+.v-bar:hover, .v-bar:focus-visible { border-color: var(--c-fg); box-shadow: 0 4px 14px rgba(27, 33, 41, .16); z-index: 4; outline: none; }
+.v-bar.dem { border-color: var(--c-red); }
+.v-bar .dem-fill { position: absolute; left: auto; right: 0; bottom: 0; height: 6px; max-width: 100%; background: repeating-linear-gradient(135deg, var(--c-red) 0 2px, rgba(196, 43, 54, .14) 2px 5px); border-top: 1px solid var(--c-red); transition: width .9s var(--ease); }
+.v-bar .t { position: relative; z-index: 1; overflow: hidden; text-overflow: ellipsis; margin-top: -3px; }
+.v-bar .t small { font: 400 11px var(--sans); color: var(--c-fg-3); margin-left: 5px; }
+.v-bar .t small.w { color: var(--c-red); font-weight: 600; }
+.v-mv { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: var(--c-amber); transform: rotate(45deg); z-index: 3; transition: left .9s var(--ease), top .9s var(--ease), opacity .3s; }
+
+.tip { position: absolute; z-index: 20; width: 248px; padding: 12px 14px; background: var(--c-panel); border: 1px solid var(--c-line-2); box-shadow: 0 12px 32px rgba(27, 33, 41, .16); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+.tip.on { opacity: 1; transform: none; }
+.tip b { font-size: 13.5px; }
+.tip .sub { font: 11px var(--mono); color: var(--c-fg-3); margin: 2px 0 8px; }
+.tip dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-size: 12px; }
+.tip dt { color: var(--c-fg-3); } .tip dd { margin: 0; font-family: var(--mono); text-align: right; }
+
+.report { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; padding: 14px; border-top: 1px solid var(--c-line); background: var(--c-raised); }
+.report .p-code { padding-top: 4px; }
+.report p { font-size: 14px; line-height: 1.65; max-width: 92ch; }
+.report p strong { font-weight: 600; }
+.report .note { font-size: 12px; color: var(--c-fg-3); }
+
+/* ── Sections ───────────────────────────────── */
+.sec { padding-top: clamp(72px, 10vw, 128px); }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 56px; align-items: end; margin-bottom: 28px; }
+.sec h2 { font-size: clamp(26px, 3.4vw, 40px); line-height: 1.22; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.sec-head p { font-size: 15.5px; line-height: 1.7; color: var(--c-fg-2); max-width: 52ch; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { height: 34px; padding: 0 14px; text-align: left; font-size: 12px; font-weight: 500; color: var(--c-fg-3); background: var(--c-raised); border-bottom: 1px solid var(--c-line-2); white-space: nowrap; }
+.tbl td { padding: 13px 14px; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl tbody tr:hover td { background: #fafbfc; }
+.tbl .k { font-weight: 600; white-space: nowrap; }
+.tbl .src { color: var(--c-fg-3); font-size: 13px; }
+.tbl .val { font-variant-numeric: tabular-nums; color: var(--c-fg); }
+.tbl .m { font: 12.5px/1.5 var(--mono); white-space: nowrap; }
+.lp .u { font-family: var(--sans); font-size: .72em; font-weight: 500; margin-left: 2px; }
+.track-sub { font-size: 12.5px; color: var(--c-fg-3); margin-left: 8px; }
+.tbl .r { text-align: right; }
+.tbl .chg { color: var(--c-blue); }
+.tbl-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--c-line-2) transparent; }
+.tbl-scroll > .tbl { min-width: 560px; }
+.tbl-scroll > .tbl.roles { min-width: 760px; }
+
+/* 두 트랙 */
+.tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.track { display: flex; flex-direction: column; gap: 10px; }
+.track-head { padding: 22px 22px 20px; }
+.track-head h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 10px; }
+.track-head > p { color: var(--c-fg-2); font-size: 14.5px; margin-top: 6px; max-width: 56ch; }
+.steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+.steps::before { content: ''; position: absolute; top: 4px; left: 0; right: 12%; border-top: 1px solid var(--c-line-2); }
+.steps li { position: relative; padding: 18px 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--c-fg-2); }
+.steps li::before { content: ''; position: absolute; top: 0; left: 0; width: 9px; height: 9px; background: var(--c-panel); border: 1.5px solid var(--c-fg-2); }
+.steps li:last-child::before { background: var(--c-accent); border-color: var(--c-accent); }
+.steps b { display: block; color: var(--c-fg); font-weight: 600; font-size: 13.5px; margin-bottom: 2px; }
+
+.mail { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px; border-bottom: 1px solid var(--c-line); }
+.mail .from { font-size: 12px; color: var(--c-fg-3); }
+.mail .subj { font-weight: 600; font-size: 14px; }
+.mail .when { font: 12px var(--mono); color: var(--c-fg-2); }
+.mail .st { grid-row: 1 / span 2; grid-column: 2; align-self: start; }
+.p-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--c-line); background: var(--c-raised); }
+.p-foot .note { font-size: 12px; color: var(--c-fg-3); margin-right: auto; }
+.wi-row.best td { background: var(--c-green-wash); }
+.total td { font-weight: 600; background: var(--c-raised); }
+
+/* 역할 */
+.roles td:first-child { width: 1%; }
+.role-code { font: 600 12px var(--mono); letter-spacing: .04em; color: var(--c-fg); border: 1px solid var(--c-line-2); padding: 2px 8px; white-space: nowrap; display: inline-block; }
+.hide { color: var(--c-fg-3); font-size: 13px; }
+
+/* 근거 */
+.proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--c-fg); }
+.proof > div { padding: 22px 28px 0 0; }
+.proof > div + div { padding-left: 28px; border-left: 1px solid var(--c-line-2); }
+.proof h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+.proof p { margin-top: 8px; color: var(--c-fg-2); font-size: 14.5px; line-height: 1.7; }
+
+/* 데모 요청 */
+.demo { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px 56px; align-items: start; }
+.demo h2 { font-size: clamp(28px, 3.8vw, 46px); }
+.demo-copy > p { margin-top: 14px; color: var(--c-fg-2); font-size: 15.5px; max-width: 46ch; }
+.demo-list { list-style: none; margin: 26px 0 0; padding: 0; border-top: 1px solid var(--c-line-2); }
+.demo-list li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--c-line); font-size: 14px; }
+.demo-list .p-code { padding-top: 5px; }
+.form { padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+.field label, .field legend { font-size: 13px; font-weight: 600; padding: 0; }
+.field label .opt { font-weight: 400; color: var(--c-fg-3); margin-left: 4px; }
+.field input, .field textarea {
+  width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--c-line-2); border-radius: 2px; background: var(--c-panel);
+  font: 400 14px var(--sans); color: var(--c-fg); caret-color: var(--c-accent); transition: border-color .15s, box-shadow .15s;
+}
+.field textarea { height: 88px; padding: 10px 12px; resize: vertical; line-height: 1.5; }
+.field input::placeholder, .field textarea::placeholder { color: var(--c-fg-3); }
+.field input:hover, .field textarea:hover { border-color: var(--c-tick); }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-wash); }
+.field[data-err] input { border-color: var(--c-red); }
+.field .err { display: none; font-size: 12.5px; color: var(--c-red); }
+.field[data-err] .err { display: block; }
+fieldset.field { border: 0; margin: 0; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips label { font-weight: 500; }
+.chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chips span { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--c-line-2); font-size: 13px; cursor: pointer; background: var(--c-panel); transition: background-color .15s, border-color .15s, color .15s; }
+.chips span:hover { background: var(--c-hover); }
+.chips input:checked + span { border-color: var(--c-accent); color: var(--c-accent); background: var(--c-accent-wash); font-weight: 600; }
+.chips input:focus-visible + span { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.form-foot { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding-top: 4px; }
+.form-foot .note { font-size: 12.5px; color: var(--c-fg-3); }
+.done { padding: 28px 22px; display: none; }
+.done h3 { font-size: 19px; font-weight: 700; margin-top: 10px; }
+.done p { color: var(--c-fg-2); margin-top: 6px; font-size: 14.5px; }
+.done .btn { margin-top: 18px; }
+.sent .form { display: none; }
+.sent .done { display: block; }
+
+/* 상태 바 */
+.status { margin-top: clamp(72px, 10vw, 120px); background: var(--c-chrome); border-top: 1px solid var(--c-line); }
+.status .wrap { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; font-size: 12.5px; color: var(--c-fg-3); padding-top: 10px; padding-bottom: 10px; }
+.status .brand { font-size: 13px; color: var(--c-fg); }
+.status .brand img { width: 20px; height: 20px; }
+.status .push { margin-left: auto; }
+
+@media (max-width: 1020px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat:nth-child(4) { border-left: 0; }
+  .stat:nth-child(n+4) { border-top: 1px solid var(--c-line); }
+  .tracks { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .nav { display: none; }
+  .hero-top, .sec-head, .demo { grid-template-columns: minmax(0, 1fr); }
+  .proof { grid-template-columns: minmax(0, 1fr); }
+  .proof > div, .proof > div + div { padding: 20px 0; border-left: 0; }
+  .proof > div + div { border-top: 1px solid var(--c-line-2); }
+  .report { grid-template-columns: minmax(0, 1fr); }
+  .legend .faint { margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .bar-act .btn:not(.primary) { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(n) { border-left: 0; border-top: 1px solid var(--c-line); }
+  .stat:nth-child(even) { border-left: 1px solid var(--c-line); }
+  .stat:nth-child(-n+2) { border-top: 0; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  .steps::before { display: none; }
+  .form { grid-template-columns: minmax(0, 1fr); }
+  .demo-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp *, .lp *::before, .lp *::after { transition-duration: 0s !important; }
+}
+
+/* ── 3D 모형 ── */
+.p3 { position: relative; height: 440px; overflow: hidden; background: #e4eaef; }
+.p3 canvas { display: block; width: 100% !important; height: 100% !important; }
+.p3-labels { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.p3-labels.ready { opacity: 1; }
+.p3-tag { position: absolute; left: 0; top: 0; padding: 1px 6px; background: #fff; border: 1px solid var(--c-line-2); font: 11px/16px var(--mono); color: var(--c-fg); white-space: nowrap; will-change: transform; }
+.p3-tag.pier { font: 600 11.5px/16px var(--sans); border-color: transparent; background: rgba(255,255,255,.85); }
+.p3-tag.hot { color: #fff; background: var(--c-accent); border-color: var(--c-accent); font-weight: 600; }
+.p3-tag.warn { color: var(--c-red); border-color: rgba(196, 43, 54, .45); font-family: var(--sans); font-weight: 600; }
+.p3-legend { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px 10px; background: rgba(255,255,255,.9); border: 1px solid var(--c-line); font-size: 12px; color: var(--c-fg-2); }
+.p3-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.p3-legend i { width: 14px; height: 8px; border: 1.5px solid; }
+
+/* 검토용 안내 띠(목업 바깥) */
+.vx-note { margin-top: 64px; background: var(--c-fg); color: #fff; }
+.vx-note .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding-top: 10px; padding-bottom: 10px; font-size: 13px; }
+.vx-note b { font-family: var(--mono); color: #ffb08f; letter-spacing: .04em; }
+.vx-note span { color: #c9d1da; }
+.vx:first-of-type .vx-note { margin-top: 0; }
+
+/* 안 1 */
+.v1 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px; margin-top: 28px; }
+.slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.slots label span { flex-direction: column; height: auto; padding: 8px 4px; gap: 2px; justify-content: center; width: 100%; text-align: center; }
+.slots label span small { font: 11px var(--mono); color: inherit; opacity: .8; }
+.slots label { display: flex; }
+
+/* 안 2 */
+.v2 { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px 56px; align-items: start; }
+.who { display: grid; gap: 6px; margin-top: 24px; }
+.who label { display: block; }
+.who input { position: absolute; opacity: 0; }
+.who span { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 12px 14px; border: 1px solid var(--c-line-2); background: var(--c-panel); cursor: pointer; transition: border-color .15s, background-color .15s; }
+.who span:hover { background: var(--c-hover); }
+.who b { font-size: 14.5px; }
+.who em { grid-column: 2; font-style: normal; font-size: 13px; color: var(--c-fg-3); }
+.who code { grid-row: 1 / span 2; align-self: center; font: 600 11px var(--mono); color: var(--c-fg-3); border: 1px solid var(--c-line-2); padding: 1px 6px; }
+.who input:checked + span { border-color: var(--c-accent); background: var(--c-accent-wash); }
+.who input:checked + span code { color: var(--c-accent); border-color: var(--c-accent); }
+.who input:focus-visible + span { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.agenda { list-style: none; margin: 0; padding: 0; }
+.agenda li { display: grid; grid-template-columns: 64px 104px minmax(0, 1fr) 52px; gap: 12px; align-items: baseline; padding: 12px 14px; border-bottom: 1px solid var(--c-line); font-size: 14px; animation: ag-in .45s var(--ease) both; }
+.agenda .at { font: 12px var(--mono); color: var(--c-fg-3); }
+.agenda .p-code { font-size: 10.5px; }
+.agenda .dur { font: 12px var(--mono); color: var(--c-fg-2); text-align: right; }
+.agenda-bar { display: flex; height: 6px; margin: 14px 14px 4px; background: var(--c-raised); }
+.agenda-bar i { display: block; height: 100%; border-right: 2px solid #fff; transition: flex-grow .5s var(--ease); }
+@keyframes ag-in { from { opacity: 0; transform: translateY(4px); } }
+.inline-form { display: flex; gap: 8px; padding: 14px; border-top: 1px solid var(--c-line); background: var(--c-raised); }
+.inline-form input { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--c-line-2); border-radius: 2px; font: 14px var(--sans); color: var(--c-fg); background: #fff; }
+.inline-form input:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-wash); }
+
+/* 안 3 */
+.v3 { position: relative; margin-top: 0; border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); }
+.v3 .p3 { height: 600px; }
+.v3-card { position: absolute; left: max(16px, calc((100% - 1240px) / 2 + 32px)); top: 48px; width: min(440px, calc(100% - 32px)); z-index: 2; }
+.v3-card .in { padding: 24px 24px 22px; }
+.v3-card h2 { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.2; font-weight: 700; letter-spacing: -0.03em; }
+.v3-card p { margin-top: 12px; color: var(--c-fg-2); font-size: 15px; }
+.v3-card .inline-form { margin-top: 18px; padding: 0; border: 0; background: none; }
+.v3-card .fine { margin-top: 10px; font-size: 12.5px; color: var(--c-fg-3); }
+.ok-msg { display: none; margin-top: 14px; }
+.sent .ok-msg { display: block; }
+.sent .inline-form { display: none; }
+
+@media (max-width: 900px) {
+  .v1, .v2 { grid-template-columns: minmax(0, 1fr); }
+  .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .p3 { height: 360px; }
+  .v3 .p3 { height: 360px; }
+  .v3-card { position: relative; left: auto; top: auto; width: auto; margin: -48px 16px 0; }
+}
+@media (max-width: 600px) {
+  .agenda li { grid-template-columns: 52px minmax(0, 1fr) 44px; }
+  .agenda .p-code { display: none; }
+}
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div class="lp">
+
+<!-- ───────── 안 1 ───────── -->
+<section class="vx">
+  <div class="vx-note"><div class="wrap"><b>안 1</b>3D 부두 모형 + 일정 고르기<span>왼쪽 모형에서 대기 선박이 비어 있는 선석으로 들어갑니다. 오른쪽에서 날짜와 시간을 고르면 바로 요청됩니다.</span></div></div>
+  <div class="wrap" style="padding-top:56px">
+    <div class="sec-head" style="margin-bottom:0">
+      <h2 style="font-size:clamp(28px,3.8vw,46px);line-height:1.2;font-weight:700;letter-spacing:-0.03em">우리 부두에서는<br>어떻게 보일지 확인해 보세요</h2>
+      <p style="font-size:15.5px;color:var(--c-fg-2);max-width:52ch">시연 시간을 고르시면 담당자가 운영 콘솔을 띄워 놓고 함께 봅니다. 부두 구성과 선석 수는 미리 받아서 맞춰 둡니다.</p>
+    </div>
+    <div class="v1">
+      <div class="panel">
+        <div class="p-head"><span class="p-code">BERTH-3D</span><span class="p-title">부두 배치 모형</span><span class="p-desc">시연용 가상 배치</span></div>
+        <div class="p3" id="port1">
+          <div class="p3-legend"><span><i style="border-color:#4a5768"></i>접안 중</span><span><i style="border-color:#c42b36"></i>정박지 대기</span><span><i style="border-color:#c2410c"></i>A안으로 이동</span></div>
+        </div>
+      </div>
+      <div class="panel" id="v1-panel">
+        <div class="p-head"><span class="p-code">DEMO-SLOT</span><span class="p-title">시연 일정 고르기</span></div>
+        <form class="form" id="v1-form" novalidate style="grid-template-columns:minmax(0,1fr)">
+          <fieldset class="field">
+            <legend>날짜</legend>
+            <div class="chips slots" style="margin-top:6px">
+              <label><input type="radio" name="day" value="12.07" checked><span>월<small>12.07</small></span></label>
+              <label><input type="radio" name="day" value="12.08"><span>화<small>12.08</small></span></label>
+              <label><input type="radio" name="day" value="12.09"><span>수<small>12.09</small></span></label>
+              <label><input type="radio" name="day" value="12.10"><span>목<small>12.10</small></span></label>
+              <label><input type="radio" name="day" value="12.11"><span>금<small>12.11</small></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>시간 · 30분</legend>
+            <div class="chips" style="margin-top:6px">
+              <label><input type="radio" name="time" value="10:00" checked><span class="mono">10:00</span></label>
+              <label><input type="radio" name="time" value="14:00"><span class="mono">14:00</span></label>
+              <label><input type="radio" name="time" value="16:30"><span class="mono">16:30</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>방식</legend>
+            <div class="chips" style="margin-top:6px">
+              <label><input type="radio" name="how" value="화상" checked><span>화상 회의</span></label>
+              <label><input type="radio" name="how" value="방문"><span>현장 방문</span></label>
+            </div>
+          </fieldset>
+          <div class="field"><label for="v1-mail">업무 이메일</label><input id="v1-mail" type="email" placeholder="name@company.com" required><span class="err">이메일 형식으로 입력해 주세요.</span></div>
+          <div class="form-foot"><button class="btn lg primary" type="submit" id="v1-btn">12.07 (월) 10:00로 요청</button></div>
+        </form>
+        <div class="done" role="status"><span class="st green">접수됨</span><h3 id="v1-done">시연 일정을 요청했습니다</h3><p>담당자가 확인한 뒤 초대 메일을 보내 드립니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 안 2 ───────── -->
+<section class="vx">
+  <div class="vx-note"><div class="wrap"><b>안 2</b>시연 순서 짜기<span>누가 보는지 고르면 30분짜리 시연 순서가 바로 바뀝니다. 3D 없이 콘솔 문법만 씁니다.</span></div></div>
+  <div class="wrap" style="padding-top:56px">
+    <div class="v2">
+      <div>
+        <h2 style="font-size:clamp(28px,3.8vw,46px);line-height:1.2;font-weight:700;letter-spacing:-0.03em">보는 사람에 맞춰<br>시연 순서를 짭니다</h2>
+        <p style="margin-top:14px;color:var(--c-fg-2);font-size:15.5px;max-width:44ch">같은 30분이라도 스케줄러와 정산 담당자가 궁금한 화면은 다릅니다. 함께 볼 사람을 골라 주세요.</p>
+        <div class="who" role="radiogroup" aria-label="함께 보는 사람">
+          <label><input type="radio" name="who" value="sched" checked><span><code>SCHEDULER</code><b>선박 스케줄 담당</b><em>후보 비교, 확정, 돌발 대응</em></span></label>
+          <label><input type="radio" name="who" value="payer"><span><code>PAYER</code><b>체선료 정산 담당</b><em>청구서 검토, 계약 대조, 협상</em></span></label>
+          <label><input type="radio" name="who" value="admin"><span><code>ADMIN</code><b>시스템 관리자</b><em>계정, 기준정보, 외부 연동</em></span></label>
+          <label><input type="radio" name="who" value="audience"><span><code>PITCH</code><b>발표 · 심사 청중</b><em>문제, 핵심 시연, 구조 한 장</em></span></label>
+        </div>
+      </div>
+      <div class="panel" id="v2-panel">
+        <div class="p-head"><span class="p-code">DEMO-AGENDA</span><span class="p-title">시연 순서</span><div class="right"><span style="font-size:12.5px;color:var(--c-fg-2)">총 <span class="mono">30</span>분</span></div></div>
+        <div class="agenda-bar" id="ag-bar" aria-hidden="true"></div>
+        <ol class="agenda" id="agenda"></ol>
+        <form class="inline-form" id="v2-form" novalidate>
+          <input type="email" placeholder="업무 이메일" aria-label="업무 이메일" required>
+          <button class="btn primary" type="submit">이 순서로 요청</button>
+        </form>
+        <div class="ok-msg" style="padding:0 14px 14px"><span class="st green">접수됨 · 이 순서로 준비하겠습니다</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 안 3 ───────── -->
+<section class="vx">
+  <div class="vx-note"><div class="wrap"><b>안 3</b>3D 모형을 섹션 전체 배경으로<span>페이지 마지막 장면을 부두 모형으로 채우고, 이메일 한 칸만 받습니다.</span></div></div>
+  <div class="v3" id="v3">
+    <div class="p3" id="port3"></div>
+    <div class="v3-card panel">
+      <div class="in">
+        <h2>대기 중인 배를<br>먼저 들여보내 보세요</h2>
+        <p>정박지에서 기다리는 선박이 어느 선석으로 가야 체선료가 줄어드는지, 운영 콘솔로 직접 보여 드립니다.</p>
+        <form class="inline-form" id="v3-form" novalidate>
+          <input type="email" placeholder="업무 이메일" aria-label="업무 이메일" required>
+          <button class="btn primary" type="submit">데모 요청</button>
+        </form>
+        <div class="ok-msg"><span class="st green">접수됨 · 담당자가 일정을 여쭙겠습니다</span></div>
+        <p class="fine">목업이라 실제로 전송하지 않습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="height:48px"></div>
+</div>
+
+<script type="module">
+// 3D 부두 모형: 직각 패널 문법에 맞춘 흰 솔리드 + 1px 모서리 선. 숫자·배치는 시연용 가상 값이다.
+import * as THREE from 'three'
+
+const C = {
+  water: 0xe4eaef, grid: 0xd2dae2, land: 0xf5f7f9, solid: 0xffffff, house: 0xe8edf2,
+  edge: 0x8f9cab, ship: 0x4a5768, red: 0xc42b36, accent: 0xc2410c,
+}
+
+const edged = (geom, color, fill = C.solid, threshold = 20) => {
+  const g = new THREE.Group()
+  g.add(new THREE.Mesh(geom, new THREE.MeshLambertMaterial({ color: fill })))
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, threshold), new THREE.LineBasicMaterial({ color })))
+  return g
+}
+
+function hull(len, beam) {
+  const s = new THREE.Shape()
+  const h = len / 2, b = beam / 2
+  s.moveTo(-b, -h)
+  s.lineTo(b, -h)
+  s.lineTo(b, h - len * 0.18)
+  s.quadraticCurveTo(b * 0.9, h - len * 0.04, 0, h)
+  s.quadraticCurveTo(-b * 0.9, h - len * 0.04, -b, h - len * 0.18)
+  s.closePath()
+  const g = new THREE.ExtrudeGeometry(s, { depth: 1.6, bevelEnabled: false, curveSegments: 8 })
+  g.rotateX(-Math.PI / 2) // 선수(+y)가 -z, 높이는 +y
+  return g
+}
+
+function tanker(color, len = 22, beam = 4.2) {
+  const g = new THREE.Group()
+  g.add(edged(hull(len, beam), color))
+  const deck = new THREE.BoxGeometry(beam * 0.8, 2.4, 3.2)
+  const house = edged(deck, color, C.house)
+  house.position.set(0, 1.6 + 1.2, len / 2 - 2.6)
+  g.add(house)
+  // 갑판 배관(하역 라인)
+  const pipe = new THREE.BoxGeometry(0.35, 0.35, len * 0.55)
+  const p = edged(pipe, color)
+  p.position.set(0, 1.8, -len * 0.08)
+  g.add(p)
+  return g
+}
+
+function mountPort(el, { labels = true, look: lookAt = [6, -10], view: viewSize = 82, onReady } = {}) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio))
+  el.appendChild(renderer.domElement)
+  const overlay = document.createElement('div')
+  overlay.className = 'p3-labels'
+  el.appendChild(overlay)
+
+  const scene = new THREE.Scene()
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d2db, 2.2))
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6)
+  sun.position.set(-40, 80, 50)
+  scene.add(sun)
+
+  // 바다 + 해도 격자
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(240, 200), new THREE.MeshBasicMaterial({ color: C.water }))
+  water.rotation.x = -Math.PI / 2
+  scene.add(water)
+  const grid = new THREE.GridHelper(240, 48, C.grid, C.grid)
+  grid.position.y = 0.02
+  scene.add(grid)
+
+  // 육지
+  const land = edged(new THREE.BoxGeometry(150, 2, 34), C.edge, C.land)
+  land.position.set(0, 1, 36)
+  scene.add(land)
+
+  // 탱크 단지
+  const tanks = [[-52, 30, 5], [-40, 30, 5], [-52, 42, 4.2], [-40, 42, 4.2], [42, 30, 6], [56, 30, 6], [42, 44, 4.5], [56, 44, 4.5], [-14, 44, 3.6], [-4, 44, 3.6], [6, 44, 3.6]]
+  for (const [x, z, r] of tanks) {
+    const t = edged(new THREE.CylinderGeometry(r, r, r * 1.3, 48), C.edge, C.solid, 40)
+    t.position.set(x, 2 + (r * 1.3) / 2, z)
+    scene.add(t)
+  }
+
+  // 부두(잔교) 3개 · 선석 6개
+  const PIERS = [{ name: '3부두', x: -32 }, { name: '5부두', x: 0 }, { name: '6부두', x: 32 }]
+  const berthPos = {}
+  for (const [i, p] of PIERS.entries()) {
+    const trunk = edged(new THREE.BoxGeometry(3, 1.4, 34), C.edge)
+    trunk.position.set(p.x, 0.7, 2)
+    scene.add(trunk)
+    const head = edged(new THREE.BoxGeometry(12, 1.4, 4), C.edge)
+    head.position.set(p.x, 0.7, -15)
+    scene.add(head)
+    for (const dz of [-6, 4]) {
+      const arm = edged(new THREE.BoxGeometry(0.6, 4.2, 0.6), C.edge)
+      arm.position.set(p.x, 3.5, dz)
+      scene.add(arm)
+    }
+    const ids = [`${[3, 5, 6][i]}1`, `${[3, 5, 6][i]}2`]
+    berthPos[ids[0]] = new THREE.Vector3(p.x - 5.2, 0, 0)
+    berthPos[ids[1]] = new THREE.Vector3(p.x + 5.2, 0, 0)
+  }
+
+  // 접안 중인 선박
+  for (const id of ['31', '32', '51', '61']) {
+    const s = tanker(C.ship)
+    s.position.copy(berthPos[id])
+    scene.add(s)
+  }
+  // 정박지 대기 선박(체선 발생)
+  const anchored = [[58, -48, 0.6], [70, -36, -0.4]]
+  for (const [x, z, r] of anchored) {
+    const s = tanker(C.red, 20, 4)
+    s.position.set(x, 0, z)
+    s.rotation.y = r
+    scene.add(s)
+  }
+
+  // 목표 선석 #62 표시 + 이동 경로
+  const target = berthPos['62']
+  const box = new THREE.BoxGeometry(5.6, 0.1, 24)
+  const mark = new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineDashedMaterial({ color: C.accent, dashSize: 1.2, gapSize: 0.8 }))
+  mark.computeLineDistances()
+  mark.position.set(target.x, 0.1, target.z)
+  scene.add(mark)
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(52, 0, -62), new THREE.Vector3(48, 0, -40), new THREE.Vector3(42, 0, -24), new THREE.Vector3(target.x, 0, -8), new THREE.Vector3(target.x, 0, target.z),
+  ])
+  const path = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)), new THREE.LineDashedMaterial({ color: C.accent, dashSize: 1.6, gapSize: 1.2 }))
+  path.computeLineDistances()
+  path.position.y = 0.08
+  scene.add(path)
+  const mover = tanker(C.accent)
+  scene.add(mover)
+
+  // 카메라: 등각 투영
+  const cam = new THREE.OrthographicCamera()
+  const look = new THREE.Vector3()
+  const resize = () => {
+    const w = el.clientWidth, h = el.clientHeight
+    renderer.setSize(w, h, false)
+    // 좁은 화면에서는 모형 전체가 보이도록 기본 시점으로 돌아간다
+    const narrow = w < 700
+    const [lx, lz] = narrow ? [16, -16] : lookAt
+    look.set(lx, 0, lz)
+    const view = narrow ? viewSize * 1.5 : viewSize
+    const half = view / 2
+    cam.left = -half * (w / h); cam.right = half * (w / h); cam.top = half; cam.bottom = -half
+    cam.near = -400; cam.far = 600
+    cam.zoom = 1
+    cam.updateProjectionMatrix()
+  }
+  resize()
+
+  // 라벨
+  const L = []
+  const label = (text, pos, cls = '') => {
+    if (!labels) return null
+    const s = document.createElement('span')
+    s.className = 'p3-tag ' + cls
+    s.textContent = text
+    overlay.appendChild(s)
+    const o = { el: s, pos }
+    L.push(o)
+    return o
+  }
+  for (const p of PIERS) label(p.name, new THREE.Vector3(p.x, 2, 16), 'pier')
+  for (const [id, v] of Object.entries(berthPos)) label('#' + id, new THREE.Vector3(v.x, 2, v.z - 13), id === '62' ? 'hot' : '')
+  label('정박지 · 대기 2척', new THREE.Vector3(64, 2, -54), 'warn')
+  const moverTag = label('BLUE HORIZON → #62', new THREE.Vector3(), 'hot')
+
+  const proj = new THREE.Vector3()
+  const placeLabels = () => {
+    const w = el.clientWidth, h = el.clientHeight
+    for (const o of L) {
+      proj.copy(o.pos).project(cam)
+      o.el.style.transform = `translate(${((proj.x + 1) / 2) * w}px, ${((1 - proj.y) / 2) * h}px) translate(-50%, -50%)`
+    }
+  }
+
+  // 움직임: 정박지 → #62 접안(9초) → 머무름(4초) → 반복
+  const T_MOVE = 9, T_HOLD = 4
+  const tan = new THREE.Vector3()
+  const setMover = (k) => {
+    const e = k < 1 ? 1 - Math.pow(1 - k, 3) : 1
+    curve.getPointAt(Math.min(e, 0.999), mover.position)
+    curve.getTangentAt(Math.min(e, 0.999), tan)
+    mover.rotation.y = Math.atan2(-tan.x, -tan.z)
+    if (k >= 1) { mover.position.copy(target); mover.rotation.y = Math.PI }
+    if (moverTag) moverTag.pos.set(mover.position.x, 6, mover.position.z - 4)
+    mark.visible = k < 1
+  }
+
+  let running = false, raf = 0, t0 = performance.now(), px = 0
+  const frame = (now) => {
+    const t = (now - t0) / 1000
+    const cyc = t % (T_MOVE + T_HOLD)
+    setMover(cyc / T_MOVE)
+    const az = 0.78 + Math.sin(t * 0.12) * 0.1 + px * 0.06
+    cam.position.set(look.x + Math.sin(az) * 160, 120, look.z + Math.cos(az) * 160)
+    cam.lookAt(look)
+    renderer.render(scene, cam)
+    placeLabels()
+    if (running) raf = requestAnimationFrame(frame)
+  }
+  el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); px = ((e.clientX - r.left) / r.width - 0.5) * 2 })
+
+  // 화면 밖에서 시작해도 첫 장면은 그려 둔다
+  const still = t0 + (T_MOVE + 1) * 1000
+  frame(reduce ? still : t0)
+  overlay.classList.add('ready')
+  new ResizeObserver(() => { resize(); if (!running) frame(reduce ? still : performance.now()) }).observe(el)
+  if (!reduce) {
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && !running) { running = true; raf = requestAnimationFrame(frame) }
+      else if (!en.isIntersecting) { running = false; cancelAnimationFrame(raf) }
+    }).observe(el)
+  }
+  onReady?.()
+}
+
+mountPort(document.getElementById('port1'), { look: [14, -16], view: 92 })
+mountPort(document.getElementById('port3'), { look: [-24, -26], view: 92 })
+
+const mailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
+
+// 안 1
+const f1 = document.getElementById('v1-form'), b1 = document.getElementById('v1-btn')
+const W = { '12.07': '월', '12.08': '화', '12.09': '수', '12.10': '목', '12.11': '금' }
+const sync1 = () => { const d = f1.day.value; b1.textContent = `${d} (${W[d]}) ${f1.time.value}로 요청` }
+f1.addEventListener('change', sync1)
+f1.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const m = document.getElementById('v1-mail'), fd = m.closest('.field')
+  if (!mailOk(m.value)) { fd.dataset.err = ''; m.focus(); return }
+  delete fd.dataset.err
+  document.getElementById('v1-done').textContent = `${f1.day.value} (${W[f1.day.value]}) ${f1.time.value} ${f1.how.value} 시연을 요청했습니다`
+  document.getElementById('v1-panel').classList.add('sent')
+})
+
+// 안 2
+const AG = {
+  sched: [['OPS-MAP', '운영 현황 지도와 입항 예정', 5], ['PLAN-COMPARE', '후보 A·B·C 비교와 확정', 10], ['WHAT-IF', '설비 고장 요청 미리 계산', 8], ['NOTICE', '부서별 통보 메일', 4], ['Q&A', '질의응답', 3]],
+  payer: [['CLAIM-IN', '청구서 · SOF 접수와 짝짓기', 5], ['CLAIM-REVIEW', '계약 조건 대조', 10], ['SCENARIO', '시나리오 비교', 7], ['SETTLE', '협상 · 지급 상태', 5], ['Q&A', '질의응답', 3]],
+  admin: [['ACCOUNTS', '가입 승인과 권한', 6], ['DATASET', '기준정보 · 데이터 묶음 적재', 8], ['SYSTEM', '외부 서비스 상태', 6], ['PLAN-COMPARE', '계획 흐름 훑어보기', 7], ['Q&A', '질의응답', 3]],
+  audience: [['PROBLEM', '체선료가 생기는 이유', 4], ['PLAN-COMPARE', '후보 비교 시연', 8], ['CLAIM-REVIEW', '청구 대조 시연', 8], ['ARCH', '시스템 구조 한 장', 5], ['Q&A', '질의응답', 5]],
+}
+const TONE = ['#1b2129', '#4a5768', '#8f9cab', '#c2410c', '#cdd5dd']
+const ag = document.getElementById('agenda'), bar = document.getElementById('ag-bar')
+const render2 = (k) => {
+  let t = 0
+  ag.innerHTML = AG[k].map(([code, title, min], i) => {
+    const at = `${String(t).padStart(2, '0')}:00`; t += min
+    return `<li style="animation-delay:${i * 40}ms"><span class="at">${at}</span><span class="p-code">${code}</span><span>${title}</span><span class="dur">${min}<span class="u">분</span></span></li>`
+  }).join('')
+  bar.innerHTML = AG[k].map(([, , min], i) => `<i style="flex-grow:${min};background:${TONE[i]}"></i>`).join('')
+}
+document.querySelectorAll('input[name=who]').forEach((r) => r.addEventListener('change', () => render2(r.value)))
+render2('sched')
+
+for (const id of ['v2-form', 'v3-form']) {
+  const f = document.getElementById(id)
+  f.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const i = f.querySelector('input')
+    if (!mailOk(i.value)) { i.setCustomValidity('이메일 형식으로 입력해 주세요.'); i.reportValidity(); i.setCustomValidity(''); return }
+    f.parentElement.classList.add('sent')
+  })
+}
+</script>
+</body>
+</html>
