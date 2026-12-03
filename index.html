@@ -67,7 +67,7 @@ a { color: inherit; text-underline-offset: 3px; }
 /* 1. 첫 화면: 실제 부두 항공 사진 위에 접안 계획 카드를 얹는다 */
 .hero { position: relative; overflow: hidden; background: #233239; color: #fff; padding: clamp(32px, 6vh, 64px) 0 clamp(24px, 4vh, 40px); }
 .hero-photo { position: absolute; inset: 0 0 0 38%; }
-.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
 /* 사진 왼쪽과 아래를 바다색으로 덮어 글자와 카드가 읽히게 한다 */
 .hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #233239 0%, rgba(35, 50, 57, .75) 18%, rgba(35, 50, 57, 0) 42%), linear-gradient(0deg, rgba(35, 50, 57, .85) 0%, rgba(35, 50, 57, 0) 38%); }
 .hero-in { position: relative; min-height: calc(100svh - 52px - clamp(56px, 10vh, 104px)); display: flex; flex-direction: column; justify-content: space-between; gap: 36px; }
@@ -218,12 +218,13 @@ a { color: inherit; text-underline-offset: 3px; }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
   .hero-photo { inset: 0 0 0 44%; }
+  .hero-photo img { object-position: 36% 50%; }
   .hero-copy { max-width: 520px; }
 }
 @media (max-width: 760px) {
   .two, .proof { grid-template-columns: minmax(0, 1fr); }
   .hero-photo { inset: 0; }
-  .hero-photo img { object-position: 62% 40%; }
+  .hero-photo img { object-position: 42% 50%; }
   .hero-photo::after { background: linear-gradient(180deg, rgba(35, 50, 57, .8) 0%, rgba(35, 50, 57, .5) 55%, rgba(35, 50, 57, .92) 100%); }
   .proof > div + div { border-left: 0; border-top: 1px solid var(--c-line); }
   .steps7 { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; }
@@ -268,7 +269,7 @@ a { color: inherit; text-underline-offset: 3px; }
 
 <main>
   <section class="step hero" id="top" aria-labelledby="hero-title">
-    <div class="hero-photo" aria-hidden="true"><img src="hero-jetty-1600.jpg" srcset="hero-jetty-1600.jpg 1600w, hero-jetty.jpg 2400w" sizes="(max-width: 760px) 100vw, 70vw" alt="" fetchpriority="high"></div>
+    <div class="hero-photo" aria-hidden="true"><img src="hero-port-1600.jpg" srcset="hero-port-1600.jpg 1600w, hero-port.jpg 2400w" sizes="(max-width: 760px) 100vw, 70vw" alt="" fetchpriority="high"></div>
     <div class="wrap hero-in">
       <div class="hero-copy">
         <h1 id="hero-title">기다리는 배의<br>줄을 <em>다시 세웁니다</em></h1>
@@ -285,7 +286,7 @@ a { color: inherit; text-underline-offset: 3px; }
         <div class="mini-scroll"><div class="mini" id="mini" aria-hidden="true"></div></div>
       </div>
     </div>
-    <p class="credit">사진: <a href="https://unsplash.com/photos/oil-tankers-at-industrial-pier-xqwo8pEVWlI" rel="noopener">Thomas Dorgler</a> / Unsplash</p>
+    <p class="credit">사진: <a href="https://unsplash.com/photos/a-large-body-of-water-with-boats-in-it-3o9OPMEiat4" rel="noopener">snap wander</a> / Unsplash</p>
   </section>
 
   <section class="step" id="problem" aria-labelledby="problem-title">
