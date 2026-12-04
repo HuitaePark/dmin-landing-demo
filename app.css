@@ -74,7 +74,7 @@
 
 .gantt-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--c-line-2) transparent; }
 .gantt { position: relative; min-width: 1000px; --lab: 112px; }
-.g-row { display: flex; height: 52px; border-bottom: 1px solid var(--c-line); }
+.g-row { display: flex; height: var(--g-row, 52px); border-bottom: 1px solid var(--c-line); }
 .g-row.pier { height: 26px; background: var(--c-raised); border-bottom-color: var(--c-line-2); }
 .g-row.axis { height: 32px; border-bottom-color: var(--c-line-2); }
 .g-lab { position: sticky; left: 0; z-index: 6; flex: 0 0 var(--lab); display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--c-panel); border-right: 1px solid var(--c-line-2); font: 12px var(--mono); color: var(--c-fg-2); }

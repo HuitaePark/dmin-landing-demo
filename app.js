@@ -1,4 +1,4 @@
-// D-MIN 랜딩페이지 동작: 대기열 그래픽, 단계별 연출, 제품 화면 상호작용. 수치는 모두 예시 데이터다.
+// D-MIN 랜딩페이지 동작: 한 화면 단위 스크롤, 단계별 연출, 제품 화면 상호작용. 수치는 모두 예시 데이터다.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const $ = (s, r = document) => r.querySelector(s)
@@ -21,6 +21,33 @@
     const step = (now) => { const k = Math.min(1, (now - t0) / dur); fn(k); if (k < 1) requestAnimationFrame(step); else if (done) done() }
     requestAnimationFrame(step)
   }
+
+  // ── 한 화면 단위 스크롤: 넓은 화면에서 단계마다 화면 높이에 고정하고, 넘치는 단계는 줄여서 맞춘다 ──
+  // 줄여야 하는 배율이 MIN_S보다 작으면 글자가 너무 작아지므로 일반 스크롤로 되돌린다
+  const root = document.documentElement, MIN_S = 0.72
+  const fitWraps = $$('main > .step > .wrap')
+  const clearFit = () => { root.classList.remove('fit'); fitWraps.forEach((w) => w.style.removeProperty('--s')) }
+  const fit = () => {
+    if (innerWidth < 1024 || innerHeight < 600) return clearFit()
+    root.classList.add('fit')
+    let worst = 1
+    for (const w of fitWraps) {
+      const st = w.parentElement, cs = getComputedStyle(st)
+      const avail = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      // 1% 안쪽 차이는 줄이지 않는다(배율이 1이 아니면 글자가 미세하게 흐려진다)
+      const r = avail / w.offsetHeight, s = r > 0.99 ? 1 : r
+      w.style.setProperty('--s', s.toFixed(3))
+      worst = Math.min(worst, s)
+    }
+    if (worst < MIN_S) clearFit()
+  }
+  let fitRaf = 0
+  const refit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fit) }
+  // 제품 화면과 카드가 아래에서 만들어진 뒤에 잰다
+  refit()
+  addEventListener('resize', refit)
+  addEventListener('load', refit)
+  document.fonts?.ready.then(refit)
 
   // ── 2단계: 항해 한 번(입항 → 접안 → 출항 → 정산)을 선으로 그린다 ──
   const vLine = $('#voyage-line'), vShip = $('#voyage-ship'), VLEN = 1168
@@ -113,7 +140,10 @@
 
   const g = $('#gantt')
   const pct = (t) => ((t - T0) / (T1 - T0)) * 100
-  const PIER = 26, ROW = 52, rowTop = {}
+  // 높이가 낮은 넓은 화면에서는 한 화면에 들어가도록 선석 줄을 좁힌다(CSS의 --g-row와 같은 값)
+  const COMPACT = innerWidth >= 1024 && innerHeight < 860
+  const PIER = 26, ROW = COMPACT ? 42 : 52, BAR_Y = COMPACT ? 5 : 8, rowTop = {}
+  g.style.setProperty('--g-row', ROW + 'px')
   let html = '<div class="g-row axis"><div class="g-lab" style="font-family:var(--sans)">선석</div><div class="g-track">'
   for (let t = T0 + 6; t < T1; t += 6) {
     html += t % 24 === 0 ? `<span class="g-tick day" style="left:${pct(t)}%">${DAYS[t / 24].slice(0, 5)}<span style="font-family:var(--sans);font-weight:500;margin-left:4px">${DAYS[t / 24].slice(6)}</span></span>` : `<span class="g-tick" style="left:${pct(t)}%">${pad(t % 24)}</span>`
@@ -146,7 +176,7 @@
   const place = (ev) => {
     for (const r of ev.rows) {
       const { wait, bar, m1, m2 } = els[r.id]
-      const top = rowTop[r.berth] + 8
+      const top = rowTop[r.berth] + BAR_Y
       bar.style.left = pct(r.start) + '%'; bar.style.width = (pct(r.end) - pct(r.start)) + '%'; bar.style.top = top + 'px'
       bar.classList.toggle('dem', r.dem > 0)
       bar.querySelector('.dem-fill').style.width = (r.dem / r.dur) * 100 + '%'
@@ -204,11 +234,13 @@
     tip.innerHTML = `<b>${r.name}</b><div class="sub">${r.cargo} · 선석 <span class="mono">#${r.berth}</span></div><dl>
       <dt>ETA</dt><dd>${clock(r.eta)}</dd><dt>접안</dt><dd>${clock(r.start)}</dd><dt>이안</dt><dd>${clock(r.end)}</dd>
       <dt>대기</dt><dd>${r.wait}h</dd><dt>체선료</dt><dd style="color:${r.dem ? 'var(--c-red)' : 'inherit'}">${r.dem ? usd(r.cost) : '<span style="font-family:var(--sans)">없음</span>'}</dd></dl>`
-    const gb = g.getBoundingClientRect(), bb = bar.getBoundingClientRect()
-    let x = bb.left - gb.left + Math.min(bb.width, 160) / 2 - 124
-    x = Math.max(8, Math.min(x, gb.width - 256))
+    // 단계가 배율로 줄어 있으면 화면 좌표를 배율로 나눠 툴팁 위치를 계산한다
+    const gb = g.getBoundingClientRect(), bb = bar.getBoundingClientRect(), k = gb.width / g.offsetWidth || 1
+    let x = (bb.left - gb.left) / k + Math.min(bb.width / k, 160) / 2 - 124
+    x = Math.max(8, Math.min(x, g.offsetWidth - 256))
     tip.style.left = x + 'px'
-    tip.style.top = bb.top - gb.top < 150 ? (bb.bottom - gb.top + 8) + 'px' : (bb.top - gb.top - tip.offsetHeight - 8) + 'px'
+    const top = (bb.top - gb.top) / k, bottom = (bb.bottom - gb.top) / k
+    tip.style.top = top < 150 ? (bottom + 8) + 'px' : (top - tip.offsetHeight - 8) + 'px'
     tip.classList.add('on')
   }
   const hide = () => tip.classList.remove('on')

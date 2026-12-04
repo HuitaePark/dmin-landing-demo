@@ -32,7 +32,22 @@
 :root { --sans: 'NanumSquareNeo', 'Apple SD Gothic Neo', sans-serif; --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace; --ease: cubic-bezier(.16, 1, .3, 1); }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 52px; }
-@media (min-width: 1024px) and (min-height: 760px) { html { scroll-snap-type: y proximity; } }
+/* 한 화면 단위 스크롤(넓은 화면에서만 app.js가 html.fit을 켠다).
+   단계마다 높이를 화면에 고정하고, 내용이 넘치면 --s 배율로 줄여 한 화면 안에 맞춘다.
+   scroll-snap-stop으로 한 번 스크롤할 때 한 단계씩만 넘어간다. */
+html.fit { scroll-snap-type: y mandatory; }
+html.fit .step { height: calc(100svh - 52px); min-height: 0; overflow: hidden; padding-top: clamp(20px, 4vh, 48px); padding-bottom: clamp(20px, 4vh, 48px); scroll-snap-stop: always; }
+html.fit .step > .wrap { transform: scale(var(--s, 1)); transform-origin: 50% 50%; }
+html.fit .step.finale { padding: 0; }
+html.fit .stage { height: 100%; }
+html.fit .finale-card { margin-top: 0; margin-bottom: 0; }
+html.fit .hero-in { min-height: calc(100svh - 52px - 2 * clamp(20px, 4vh, 48px)); }
+html.fit .status { scroll-snap-align: end; }
+/* 낮은 화면에서 제목과 여백을 조금 줄여 배율을 덜 줄이게 한다 */
+html.fit .step h2 { font-size: clamp(24px, min(3.2vw, 4.4vh), 40px); }
+html.fit .head { margin-bottom: 14px; }
+html.fit .stat { padding-top: 9px; padding-bottom: 10px; }
+html.fit .report { padding-top: 10px; padding-bottom: 10px; }
 body { margin: 0; font-size: 15px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; text-underline-offset: 3px; }
@@ -145,16 +160,20 @@ a { color: inherit; text-underline-offset: 3px; }
 .feat-list button { position: relative; width: 100%; display: block; padding: 14px 0 15px; border: 0; background: none; color: var(--c-fg-3); text-align: left; font: inherit; cursor: pointer; }
 .feat-list button .c { display: block; font: 11px var(--mono); letter-spacing: .08em; }
 .feat-list button b { display: block; margin-top: 3px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
-.feat-list button span.d { display: block; max-height: 0; overflow: hidden; font-size: 14px; line-height: 1.7; color: var(--c-fg-2); transition: max-height .4s var(--ease), margin-top .4s var(--ease); }
+.feat-list button span.d { display: block; height: 0; overflow: hidden; font-size: 14px; line-height: 1.7; color: var(--c-fg-2); transition: height .4s var(--ease), margin-top .4s var(--ease); }
 .feat-list button[aria-selected='true'] { color: var(--c-fg); }
 .feat-list button[aria-selected='true'] .c { color: var(--c-accent); }
-.feat-list button[aria-selected='true'] span.d { max-height: 7em; margin-top: 6px; }
+/* 설명 높이를 세 줄로 고정해, 탭이 바뀌어도 단계 높이가 변하지 않게 한다 */
+.feat-list button[aria-selected='true'] span.d { height: 5.1em; margin-top: 6px; }
 .feat-list button:hover { color: var(--c-fg); }
 .feat-list .bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--c-accent); transform: scaleX(0); transform-origin: left; }
 .feat-list button[aria-selected='true'] .bar.run { animation: fill 7s linear forwards; }
 @keyframes fill { to { transform: scaleX(1); } }
-.feat-pane { display: none; }
-.feat-pane.on { display: block; animation: pane .35s var(--ease); }
+/* 다섯 패널을 같은 칸에 겹쳐 두어 가장 큰 패널 높이를 유지한다 */
+.feat-right { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.feat-pane { grid-area: 1 / 1; visibility: hidden; }
+.feat-pane.on { visibility: visible; animation: pane .35s var(--ease); }
+.feat-right .proof { grid-row: 2; }
 @keyframes pane { from { opacity: 0; transform: translateY(6px); } }
 .proof { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--c-line); background: var(--c-panel); }
 .proof > div { padding: 14px 16px; }
@@ -436,7 +455,7 @@ a { color: inherit; text-underline-offset: 3px; }
           <li><button type="button" role="tab" id="ft-3" aria-controls="fp-3" aria-selected="false" tabindex="-1"><span class="c">NOTICE</span><b>부서별 통보</b><span class="d">확정한 일정표를 하역팀과 대리점에 보냅니다. 금액과 내부 판단 근거는 자동으로 빠집니다.</span><i class="bar"></i></button></li>
           <li><button type="button" role="tab" id="ft-4" aria-controls="fp-4" aria-selected="false" tabindex="-1"><span class="c">ROLES</span><b>역할별 화면</b><span class="d">스케줄러, 하역팀, 정산팀, 계약팀, 관리자가 필요한 만큼만 봅니다. 청구와 계약 화면은 관리자도 열 수 없습니다.</span><i class="bar"></i></button></li>
         </ul>
-        <div>
+        <div class="feat-right">
           <div class="feat-pane on" id="fp-0" role="tabpanel" aria-labelledby="ft-0">
             <div class="panel">
               <div class="p-head"><span class="p-code">WHAT-IF</span><span class="p-title">조건 변경 요청 미리 계산</span></div>
