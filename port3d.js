@@ -123,7 +123,7 @@ function namePlate(text) {
   c.width = 1024; c.height = 128
   const x = c.getContext('2d')
   x.fillStyle = '#ffffff'
-  x.font = '700 84px "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif'
+  x.font = '800 84px NanumSquareNeo, "Helvetica Neue", Arial, sans-serif'
   x.textAlign = 'center'
   x.textBaseline = 'middle'
   x.fillText(text, 512, 68)

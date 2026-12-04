@@ -17,14 +17,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" href="fonts/nanumsquareneo-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/nanumsquareneo-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="app.css">
 <style>
 /* 페이지 전체가 운영 콘솔(D-MIN-front DESIGN.md)의 라이트 테마를 그대로 쓴다. 토큰은 app.css의 .app에 있다. */
-:root { --sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif; --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace; --ease: cubic-bezier(.16, 1, .3, 1); }
+/* 나눔스퀘어 네오: 페이지에 쓰인 글자만 남긴 파일이다. 문구를 고치면 scripts/subset-fonts.sh를 다시 실행한다 */
+@font-face { font-family: 'NanumSquareNeo'; font-weight: 400; font-display: swap; src: url(fonts/nanumsquareneo-400.woff) format('woff'); }
+@font-face { font-family: 'NanumSquareNeo'; font-weight: 700; font-display: swap; src: url(fonts/nanumsquareneo-700.woff) format('woff'); }
+@font-face { font-family: 'NanumSquareNeo'; font-weight: 800; font-display: swap; src: url(fonts/nanumsquareneo-800.woff) format('woff'); }
+:root { --sans: 'NanumSquareNeo', 'Apple SD Gothic Neo', sans-serif; --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace; --ease: cubic-bezier(.16, 1, .3, 1); }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 52px; }
 @media (min-width: 1024px) and (min-height: 760px) { html { scroll-snap-type: y proximity; } }
