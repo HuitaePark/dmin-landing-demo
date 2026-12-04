@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=8">
 <style>
 /* 페이지 전체가 운영 콘솔(D-MIN-front DESIGN.md)의 라이트 테마를 그대로 쓴다. 토큰은 app.css의 .app에 있다. */
 /* 나눔스퀘어 네오: 페이지에 쓰인 글자만 남긴 파일이다. 문구를 고치면 scripts/subset-fonts.sh를 다시 실행한다 */
@@ -607,10 +607,10 @@ a { color: inherit; text-underline-offset: 3px; }
   </div>
 </footer>
 
-<script src="app.js"></script>
+<script src="app.js?v=8"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 <script type="module">
-import { mountPort } from './port3d.js'
+import { mountPort } from './port3d.js?v=8'
 // WebGL을 쓸 수 없는 기기에서는 모형 없이 바탕색만 남긴다(카드와 폼은 그대로 쓸 수 있다)
 try { mountPort(document.getElementById('port'), { look: [-16, -20], view: 108 }) } catch (e) { document.getElementById('port').classList.add('no-3d') }
 </script>
